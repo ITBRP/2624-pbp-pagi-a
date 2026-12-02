@@ -1,4 +1,5 @@
 <?php
+
 header("Content-Type: application/json; charset=UTF-8");
 
 // Memeriksa method
@@ -102,7 +103,7 @@ try {
 
     // Menyimpan data buku
     $sql = "INSERT INTO books (title, author, publisher, published_year, isbn, cover)
-            VALUES (:title, :author, :publisher, :published_year, :isbn, :cover)";
+        VALUES (:title, :author, :publisher, :published_year, :isbn, :cover)";
 
     $stmt = $pdo->prepare($sql);
     $stmt->execute([
@@ -129,12 +130,11 @@ try {
             'cover' => $coverName
         ]
     ]);
-
-} catch (Throwable $e) {
-
+} 
+catch (Throwable $e) {
     http_response_code(500);
     echo json_encode([
-        'status' => 'error',
-        'msg' => 'Server error'
+        "status" => "error",
+        "msg" => "Server error"
     ]);
 }

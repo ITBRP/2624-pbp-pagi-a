@@ -103,7 +103,7 @@ try {
     // Menyimpan data buku
     $sql = "INSERT INTO books (title, author, publisher, published_year, isbn, cover)
             VALUES (:title, :author, :publisher, :published_year, :isbn, :cover)";
-
+            
     $stmt = $pdo->prepare($sql);
     $stmt->execute([
         ':title' => $_POST['title'],
@@ -134,7 +134,7 @@ try {
 
     http_response_code(500);
     echo json_encode([
-        'status' => 'error',
-        'msg' => 'Server error'
+        "status" => "error",
+        "msg" => "Server error"
     ]);
 }

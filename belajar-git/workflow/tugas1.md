@@ -1,4 +1,4 @@
-- Branch sumber develop
+- Branch sumber master
 - buat 1 folder dengan nama "NIM_TGS1"
 - ini 2 file bebas, dan isi code nya bebas
-- Pull Request ke master
+- Pull Request ke master 

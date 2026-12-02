@@ -100,9 +100,9 @@ try {
         }
     }
 
-    // Menyimpan data buku
+    // Menyimpan data buk
     $sql = "INSERT INTO books (title, author, publisher, published_year, isbn, cover)
-            VALUES (:title, :author, :publisher, :published_year, :isbn, :cover)";
+        VALUES (:title, :author, :publisher, :published_year, :isbn, :cover)";
 
     $stmt = $pdo->prepare($sql);
     $stmt->execute([
@@ -131,10 +131,10 @@ try {
     ]);
 
 } catch (Throwable $e) {
-
     http_response_code(500);
     echo json_encode([
-        'status' => 'error',
-        'msg' => 'Server error'
+        "status" => "error",
+        "msg" => "Server error"
     ]);
+
 }

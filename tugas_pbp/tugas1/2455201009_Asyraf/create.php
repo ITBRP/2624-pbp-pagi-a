@@ -23,8 +23,7 @@ if (isset($_POST['simulate_500']) && $_POST['simulate_500'] === '1') {
 
     echo json_encode([
         'status' => 'error',
-        'msg' => 'Internal Server Error',
-        'detail' => 'Simulasi Error 500 berhasil'
+        'msg' => 'Server error'
     ]);
 
     exit;
@@ -86,7 +85,10 @@ if (!isset($_POST['isbn']) || $_POST['isbn'] === '') {
 $coverName = null;
 $extension = null;
 
-if (isset($_FILES['cover']) && $_FILES['cover']['error'] !== UPLOAD_ERR_NO_FILE) {
+if (
+    isset($_FILES['cover']) &&
+    $_FILES['cover']['error'] !== UPLOAD_ERR_NO_FILE
+) {
 
     $extension = strtolower(
         pathinfo($_FILES['cover']['name'], PATHINFO_EXTENSION)
@@ -98,24 +100,25 @@ if (isset($_FILES['cover']) && $_FILES['cover']['error'] !== UPLOAD_ERR_NO_FILE)
         $_FILES['cover']['error'] !== UPLOAD_ERR_OK ||
         !in_array($extension, $allowed)
     ) {
-        $errors['cover'] = "Format file tidak valid (hanya JPG, JPEG, PNG)";
+
+        $errors['cover'] = "Format file tidak valid (hanya JPEG, jpeg, jpg, png)";
+
     } else {
 
         $finfo = new finfo(FILEINFO_MIME_TYPE);
 
-        if (!in_array(
-            $finfo->file($_FILES['cover']['tmp_name']),
-            ['image/jpeg', 'image/png']
-        )) {
-            $errors['cover'] = "File harus berupa gambar JPEG atau PNG";
+        $mime = $finfo->file($_FILES['cover']['tmp_name']);
+
+        if (!in_array($mime, ['image/jpeg', 'image/png'])) {
+            $errors['cover'] = "Format file tidak valid (hanya JPEG, jpeg, jpg, png)";
         }
     }
 }
 
 // ======================================
-// 9. RESPONSE JIKA VALIDASI GAGAL
+// 9. RESPONSE ERROR 400
 // ======================================
-if (count($errors) > 0) {
+if (!empty($errors)) {
 
     http_response_code(400);
 
@@ -123,7 +126,7 @@ if (count($errors) > 0) {
         'status' => 'error',
         'msg' => 'Data error',
         'errors' => $errors
-    ]);
+    ], JSON_PRETTY_PRINT);
 
     exit;
 }
@@ -184,7 +187,7 @@ try {
     ]);
 
     // ======================================
-    // 11. RESPONSE SUCCESS
+    // 11. RESPONSE SUCCESS 201
     // ======================================
     http_response_code(201);
 
@@ -200,14 +203,15 @@ try {
             'isbn' => $_POST['isbn'],
             'cover' => $coverName
         ]
-    ]);
+    ], JSON_PRETTY_PRINT);
 
 } catch (Throwable $e) {
 
-    // Catat error asli di log server
     error_log($e->getMessage());
 
-    // RESPONSE ERROR 500
+    // ======================================
+    // 12. RESPONSE ERROR 500
+    // ======================================
     http_response_code(500);
 
     echo json_encode([

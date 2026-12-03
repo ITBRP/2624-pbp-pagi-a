@@ -10,53 +10,59 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-require_once 'koneksi.php';
-require_once 'helper.php';
+$errors = [];
 
-try {
-    $errors = validasi_buku($conn);
-
-    if (count($errors) > 0) {
-        http_response_code(400);
-        echo json_encode([
-            'status' => 'error',
-            'msg' => 'Data error',
-            'errors' => $errors
-        ], JSON_PRETTY_PRINT);
-        exit();
+if(!isset($_POST['book_title'])){
+    $errors['book_title'] = "book_title tidak dikirim";
+}else{
+    // jika book_title dikirim;
+    $book_title = $_POST['book_title'];
+    // cek isinya benar gak min 3 karakter dan string
+    // echo strlen($book_title);
+    if($book_title == ''){
+        $errors['book_title'] = "book_title min 3 karakter string";
     }
+    // if(strlen($book_title) == 0){
+    //     $errors['book_title'] = "book_title min 3 karakter string";
+    // }
+}
 
-    $title = trim($_POST['title']);
-    $author = trim($_POST['author']);
-    $publisher = trim($_POST['publisher']);
-    $published_year = (int)trim((string)$_POST['published_year']);
-    $isbn = trim($_POST['isbn']);
-    $cover = simpan_cover('');
 
-    $stmt = mysqli_prepare($conn, "INSERT INTO books (title, author, publisher, published_year, isbn, cover) VALUES (?, ?, ?, ?, ?, ?)");
-    mysqli_stmt_bind_param($stmt, "sssiss", $title, $author, $publisher, $published_year, $isbn, $cover);
-    mysqli_stmt_execute($stmt);
-    $new_id = mysqli_insert_id($conn);
-    mysqli_stmt_close($stmt);
+if(!isset($_POST['book_author'])){
+    $errors['book_author'] = "book_author tidak dikirim";
+}else{
+    // jika book_title dikirim;
+    $book_author = $_POST['book_author'];
+    // cek isinya tidak boleh angka
+    if($book_author == ''){
+        $errors['book_author'] = "book_author tidak boleh kosong";
+    }else{
+        if(!preg_match('/^[a-zA-Z]+$/D', $book_author)){
+            $errors['book_author'] = "book_author tidak boleh ada angka";
+        }
+    }    
+}
 
-    http_response_code(201);
-    echo json_encode([
-        'status' => 'success',
-        'msg' => 'Process success',
-        'data' => [
-            'id' => (int)$new_id,
-            'title' => $title,
-            'author' => $author,
-            'publisher' => $publisher,
-            'published_year' => $published_year,
-            'isbn' => $isbn,
-            'cover' => $cover
-        ]
-    ], JSON_PRETTY_PRINT);
-} catch (Exception $e) {
-    http_response_code(500);
+if (count($errors) > 0) {
+    http_response_code(400);
     echo json_encode([
         'status' => 'error',
-        'msg' => 'Server error'
-    ], JSON_PRETTY_PRINT);
+        'msg' => 'Data tidak valid',
+        'errors' => $errors
+    ]);
+    exit();
 }
+
+
+// echo json_encode([
+//     'status' => 'success',
+//     'data' => [
+//         'kode' => 'kode',
+//     ]
+// ]);
+
+
+
+
+
+

@@ -43,6 +43,71 @@ if(!isset($_POST['book_author'])){
     }    
 }
 
+if(!isset($_POST['book_publisher'])){
+    $errors['book_publisher'] = "book_publisher tidak dikirim";
+}else{
+    // jika book_title dikirim;
+    $book_publisher = $_POST['book_publisher'];
+    // cek isinya tidak boleh angka
+    if($book_publisher == ''){
+        $errors['book_publisher'] = "book_publisher tidak boleh kosong";
+    }else{
+        if(strlen($book_publisher)>100){
+            $errors['book_publisher'] = "book_publisher maksimal 100 karakter";
+        }
+    }    
+}
+
+if(!isset($_POST['book_published_year'])){
+    $errors['book_published_year'] = "book_published_year tidak dikirim";
+}else{
+    // jika book_title dikirim;
+    $book_published_year = $_POST['book_published_year'];
+    // cek isinya tidak boleh angka
+    if($book_published_year == ''){
+        $errors['book_published_year'] = "book_published_year tidak boleh kosong";
+    }else{
+        if(!preg_match('/^[0-9]{4}$/D', $book_published_year)){
+            $errors['book_published_year'] = "book_published_year format tahun salah";
+        }
+    }    
+}
+
+if(!isset($_POST['book_isbn'])){
+    $errors['book_isbn'] = "book_isbn tidak dikirim";
+}else{
+    // jika book_title dikirim;
+    $book_isbn = $_POST['book_isbn'];
+    // cek isinya tidak boleh angka
+    if($book_isbn == ''){
+        $errors['book_isbn'] = "book_isbn tidak boleh kosong";
+    }else{
+        if(!preg_match('/^[0-9-]{5,}$/D', $book_isbn)){
+            $errors['book_isbn'] = "book_isbn formatnya harus angka min 5 digit dan simbol -";
+        }
+    }    
+}
+
+
+$statusCover = false;
+$namaCover = '';
+$fileExt = '';
+if (isset($_FILES['book_cover'])) {
+    // User memilih file
+    if ($_FILES['book_cover']['error'] !== UPLOAD_ERR_NO_FILE) {
+        $allowed = ['jpg', 'jpeg', 'png'];
+        $fileName = $_FILES['book_cover']['name'];
+        $fileExt  = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+
+        if (!in_array($fileExt, $allowed)) {
+            $errors['book_cover'] = "File harus jpg atau png";
+        } else {
+            $statusCover = true; // photo valid, siap disave
+        }
+    }
+
+}
+
 if (count($errors) > 0) {
     http_response_code(400);
     echo json_encode([
@@ -52,6 +117,24 @@ if (count($errors) > 0) {
     ]);
     exit();
 }
+
+// proses insert
+$koneksi = mysqli_connect('localhost', 'root', 'root', 'kampus_26_pagia', '952');
+
+if($statusCover){
+    if ($statusCover) {
+        $namaCover = md5(date('dmyhis')) . "." . $fileExt;
+        move_uploaded_file($_FILES['book_cover']['tmp_name'], 'img/' . $namaCover);
+    }
+    $sql = "INSERT INTO buku (title, author, publisher, published_year, isbn, cover) 
+    VALUES('$book_title', '$book_author', '$book_publisher', '$book_published_year', '$book_isbn', '$namaCover')";
+}else{
+    $sql = "INSERT INTO buku (title, author, publisher, published_year, isbn) 
+    VALUES('$book_title', '$book_author', '$book_publisher', '$book_published_year', '$book_isbn')";  
+}
+mysqli_query($koneksi, $sql);
+
+
 
 
 // echo json_encode([

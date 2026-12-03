@@ -12,16 +12,35 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $errors = [];
 
-if (!isset($_POST['kode'])) {
-    $errors['kode'] = "kode tidak di kirim";
-} else {
-    if ($_POST['kode'] == '') { //jika kode kosong
-        $errors['kode'] = "kode tidak boleh kosong";
-    }else{ //jika kode tidak kosong
-        if(!preg_match('/^\d{4,}$/', $_POST['kode'])){
-            $errors['kode'] = "kode harus berupa angka dan minimal 4 digit";
-        }
+if(!isset($_POST['book_title'])){
+    $errors['book_title'] = "book_title tidak dikirim";
+}else{
+    // jika book_title dikirim;
+    $book_title = $_POST['book_title'];
+    // cek isinya benar gak min 3 karakter dan string
+    // echo strlen($book_title);
+    if($book_title == ''){
+        $errors['book_title'] = "book_title min 3 karakter string";
     }
+    // if(strlen($book_title) == 0){
+    //     $errors['book_title'] = "book_title min 3 karakter string";
+    // }
+}
+
+
+if(!isset($_POST['book_author'])){
+    $errors['book_author'] = "book_author tidak dikirim";
+}else{
+    // jika book_title dikirim;
+    $book_author = $_POST['book_author'];
+    // cek isinya tidak boleh angka
+    if($book_author == ''){
+        $errors['book_author'] = "book_author tidak boleh kosong";
+    }else{
+        if(!preg_match('/^[a-zA-Z]+$/D', $book_author)){
+            $errors['book_author'] = "book_author tidak boleh ada angka";
+        }
+    }    
 }
 
 if (count($errors) > 0) {
@@ -35,10 +54,15 @@ if (count($errors) > 0) {
 }
 
 
+// echo json_encode([
+//     'status' => 'success',
+//     'data' => [
+//         'kode' => 'kode',
+//     ]
+// ]);
 
-echo json_encode([
-    'status' => 'success',
-    'data' => [
-        'kode' => $_POST['kode'],
-    ]
-], JSON_PRETTY_PRINT);
+
+
+
+
+

@@ -119,7 +119,9 @@ if (count($errors) > 0) {
 }
 
 // proses insert
-$koneksi = mysqli_connect('localhost', 'root', 'root', 'kampus_26_pagia', '952');
+// $koneksi = mysqli_connect('127.0.0.1', 'root', 'root', 'kampus_26_pagia', '952');
+$koneksi = new mysqli('127.0.0.1', 'root', 'root', 'kampus_26_pagia', '952');
+
 
 if($statusCover){
     if ($statusCover) {
@@ -137,12 +139,18 @@ mysqli_query($koneksi, $sql);
 
 
 
-// echo json_encode([
-//     'status' => 'success',
-//     'data' => [
-//         'kode' => 'kode',
-//     ]
-// ]);
+echo json_encode([
+    'status' => 'success',
+    'data' => [
+        'id' => $koneksi->insert_id,
+        'title' => $book_title,
+        'author' => $book_author,
+        'publisher' => $book_publisher,
+        'published_year' => $book_published_year,
+        'isbn' => $book_isbn,
+        'cover' => $namaCover,
+    ]
+]);
 
 
 

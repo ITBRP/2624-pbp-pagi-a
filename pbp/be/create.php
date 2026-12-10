@@ -120,7 +120,7 @@ if (count($errors) > 0) {
 
 // proses insert
 // $koneksi = mysqli_connect('127.0.0.1', 'root', 'root', 'kampus_26_pagia', '952');
-$koneksi = new mysqli('127.0.0.1', 'root', 'root', 'kampus_26_pagia', '952');
+$koneksi = new mysqli('localhost', 'root', '', 'buku');
 
 
 if($statusCover){

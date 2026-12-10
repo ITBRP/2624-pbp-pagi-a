@@ -1,3 +1,4 @@
+
 <form id="myForm">
     <input type="text" name="book_title" placeholder="Masukkan judul buku"><br>
     <span class="error book_title" style="color: red;"></span><br>
@@ -25,6 +26,7 @@
     $('#myForm').on('submit', function (e) {
         e.preventDefault();
         let formData = new FormData(this);
+        // console.log(formData);
 
         $.ajax({
             url: 'http://localhost/2624-pbp-pagi-a/pbp/be/create.php', // ganti sesuai endpoint API kamu
@@ -41,6 +43,7 @@
             },
             error: function (xhr, responseText) {
                 response = JSON.parse(xhr.responseText);
+                // console.log(response);
                 Object.entries(response.errors).forEach(([key, val]) => {
                     $(`.error.${key}`).text(val);
                 });

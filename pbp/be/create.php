@@ -137,10 +137,9 @@ if($statusCover){
 mysqli_query($koneksi, $sql);
 
 
-
-
 echo json_encode([
     'status' => 'success',
+    "msg" => "Process success",
     'data' => [
         'id' => $koneksi->insert_id,
         'title' => $book_title,

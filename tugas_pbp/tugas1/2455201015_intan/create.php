@@ -13,7 +13,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $errors = [];
+if(!isset($_POST['book_title'])) {
+    $errors ['book_title'] = "book_title tidak dikirim";
+}elseif ($_POST['book_title'] == '') {
+    $errors ['book_title'] = "book_title min 3 karakter string";
+}
 
+/*
 // 1. Validasi title
 if (!isset($_POST['title']) || $_POST['title'] === '') {
     $errors['title'] = "Title tidak boleh kosong";

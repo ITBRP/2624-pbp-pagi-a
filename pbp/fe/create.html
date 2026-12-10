@@ -1,5 +1,4 @@
-
-<form id="myForm">
+<form id="buku">
     <input type="text" name="book_title" placeholder="Masukkan judul buku"><br>
     <span class="error book_title" style="color: red;"></span><br>
 
@@ -23,23 +22,24 @@
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 
 <script>
-    $('#myForm').on('submit', function (e) {
+    $('#buku').on('submit', function (e) {
         e.preventDefault();
         let formData = new FormData(this);
         // console.log(formData);
 
         $.ajax({
-            url: 'https://php.test/kampus/belajargit-pagi-a/pbp/be/create.php', // ganti sesuai endpoint API kamu
+            url: 'http://localhost:2026/www/2624-pbp-pagi-a/pbp/be/create.php', // ganti sesuai endpoint API kamu
             type: 'POST',
             data: formData,
             processData: false, // biarkan browser kirim apa adanya (FormData)
             contentType: false, // biarkan header otomatis
-            beforeSend: function(){
+            dataType: 'json',
+            beforeSend: function () {
                 $('.error').text("");
             },
             success: function (response) {
                 alert(response.msg);
-                $('#myForm').trigger('reset');
+                $('#buku').trigger('reset');
             },
             error: function (xhr, responseText) {
                 response = JSON.parse(xhr.responseText);

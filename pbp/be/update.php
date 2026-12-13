@@ -1,4 +1,5 @@
 <?php
+// Perbarui data buku sesuai ID yang dikirim dari edit.html.
 header("Content-Type: application/json; charset=UTF-8");
 
 // CEK METHOD
@@ -12,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'PUT' && $_SERVER['REQUEST_METHOD'] !== 'POST
 }
 
 // CEK ID
+// Baca id dari bagian ?id= pada URL dan periksa apakah nilainya bilangan bulat.
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if (!$id || $id < 1) {
     http_response_code(400);
@@ -50,6 +52,7 @@ if (!$result) {
     exit();
 }
 
+// Data lama diperlukan jika pengguna tidak memilih gambar baru.
 $row = $result->fetch_assoc();
 if (!$row) {
     http_response_code(404);
@@ -61,6 +64,7 @@ if (!$row) {
 }
 
 // CEK PAYLOAD
+// Kumpulkan pesan per kolom. Jika book_title salah, kirim pesannya dengan kunci title.
 $errors = [];
 
 if(!isset($_POST['book_title']) || !is_string($_POST['book_title'])){
@@ -117,6 +121,7 @@ if(isset($_FILES['book_cover']) && $_FILES['book_cover']['error'] !== UPLOAD_ERR
     if($file['error'] !== UPLOAD_ERR_OK){
         $errors['cover'] = 'Gambar gagal diunggah';
     }else{
+        // Cocokkan ekstensi dengan jenis file yang terbaca dari isi gambar.
         $allowed = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png'];
         $fileExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
         if(!isset($allowed[$fileExt]) || mime_content_type($file['tmp_name']) !== $allowed[$fileExt]){
@@ -127,6 +132,7 @@ if(isset($_FILES['book_cover']) && $_FILES['book_cover']['error'] !== UPLOAD_ERR
     }
 }
 
+// Kirim semua kesalahan sekaligus dan hentikan proses sebelum menyimpan perubahan.
 if(count($errors) > 0){
     http_response_code(400);
     echo json_encode([
@@ -138,6 +144,7 @@ if(count($errors) > 0){
 }
 
 if($statusCover){
+    // Beri nama acak agar file dengan nama asli yang sama tidak saling menimpa.
     $namaCover = bin2hex(random_bytes(16)) . '.' . $fileExt;
     if(!move_uploaded_file($file['tmp_name'], __DIR__ . '/assets/img/' . $namaCover)){
         http_response_code(500);
@@ -152,12 +159,14 @@ $sql = "
     WHERE id = ?
 ";
 
+// Urutan nilai pada mysqli_stmt_execute mengikuti urutan tanda tanya di query.
 $stmt = mysqli_prepare($koneksi, $sql);
 $result = false;
 if($stmt){
     $result = mysqli_stmt_execute($stmt, [$book_title, $book_author, $book_publisher, $book_published_year, $book_isbn, $namaCover, $id]);
 }
 
+// Jika query gagal, hapus gambar baru yang telanjur diunggah.
 if(!$result){
     if($statusCover){
         unlink(__DIR__ . '/assets/img/' . $namaCover);

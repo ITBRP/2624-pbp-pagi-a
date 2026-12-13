@@ -1,29 +1,34 @@
 <!doctype html>
-<html lang="en">
-  <head>
+<html lang="id">
+<head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Bootstrap demo</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-  </head>
-  <body>
-    
-    <div class="container pt-5">
+    <title>Data Buku | PBP Pagi A</title>
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary">
+    <div class="container py-5">
         <div class="row justify-content-center">
-            <div class="col-md">
-                <div class="alert-success" role="alert"></div>
-                <a href="create.html" class="btn btn-primary mb-2">Buat Data Baru</a>
-                <div class="table-responsive">
-                    <table class="table table-bordered" id="myTable">
-                        <thead>
+            <div class="col-xl-11">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <div class="text-primary fw-semibold small mb-1">PBP Kelas Pagi A</div>
+                        <h1 class="h3 mb-0">Data Buku</h1>
+                    </div>
+                    <a href="create.html" class="btn btn-primary">Tambah Buku</a>
+                </div>
+                <div id="pesan" class="alert d-none" role="alert"></div>
+                <div class="table-responsive rounded border shadow-sm">
+                    <table class="table table-hover align-middle mb-0" id="myTable">
+                        <thead class="table-light">
                             <tr>
-                                <th>#</th>
-                                <th>Title</th>
-                                <th>Author</th>
-                                <th>Publisher</th>
-                                <th>Year</th>
+                                <th>No.</th>
+                                <th>Judul buku</th>
+                                <th>Penulis</th>
+                                <th>Penerbit</th>
+                                <th>Tahun terbit</th>
                                 <th>ISBN</th>
-                                <th>Cover</th>
+                                <th>Sampul</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
@@ -34,20 +39,35 @@
         </div>
     </div>
 
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
     <script>
         showTable();
         function showTable(){
             $.ajax({
-                url: "https://php.test/kampus/belajargit-pagi-a/pbp/be/select.php",
+                url: base_url+"select.php",
                 type: "GET",
                 success: function(res){
                     let tbody = $('#myTable tbody');
-                    
                     tbody.empty();
+
+                    if(res.data.length == 0){
+                        tbody.append('<tr><td colspan="8" class="text-center py-4">Belum ada data buku.</td></tr>');
+                    }
+
                     $.each(res.data, function(index, row){
+                        // Tampilkan isi form sebagai teks, termasuk tanda < dan >.
+                        $.each(row, function(key, val){
+                            if(typeof val == 'string'){
+                                row[key] = $('<div>').text(val).html();
+                            }
+                        });
+
+                        let gambar = '-';
+                        if(row.cover_url){
+                            gambar = `<img src="${row.cover_url}" width="64" class="rounded" alt="Sampul">`;
+                        }
+
                         tbody.append(`
                             <tr>
                                 <td>${index+1}</td>
@@ -56,37 +76,38 @@
                                 <td>${row.publisher}</td>
                                 <td>${row.published_year}</td>
                                 <td>${row.isbn}</td>
-                                <td><img src="${row.cover_url}" width="100" height="100" /></td>
-                                <td>
+                                <td>${gambar}</td>
+                                <td class="text-nowrap">
+                                    <a href="edit.html?id=${row.id}" class="btn btn-sm btn-success">Edit</a>
                                     <button type="button" class="btn btn-sm btn-danger btn-hapus" id="${row.id}">Hapus</button>
-                                    <a href="edit.html?id=${row.id}" class="btn btn-success btn-sm">Edit</a>
                                 </td>
                             </tr>
                         `);
                     });
+                },
+                error: function(xhr){
+                    alert(xhr.responseJSON?.msg || 'Data gagal dimuat');
                 }
-            })
+            });
         }
-    
-        // $(document).on('click', '.btn-hapus', function(){
-        //     let idData = $(this).attr('id');
-            
-        //     if(confirm("Anda yakin menghapus data?")){
 
-        //         $.ajax({
-        //             url: "http://php.test/kampus/belajargit-pagi-a/pbp/be/delete.php?id="+idData,
-        //             type: "DELETE",
-        //             success: function(res){
-        //                 $('.alert-success').addClass('alert').text(res.msg);
-        //                 showTable();
-        //             }
-        //         })
+        $(document).on('click', '.btn-hapus', function(){
+            let idData = $(this).attr('id');
 
-        //     }
-            
-
-        // });
+            if(confirm("Anda yakin menghapus data?")){
+                $.ajax({
+                    url: base_url+"delete.php?id="+idData,
+                    type: "DELETE",
+                    success: function(res){
+                        $('#pesan').attr('class', 'alert alert-success').text(res.msg);
+                        showTable();
+                    },
+                    error: function(xhr){
+                        alert(xhr.responseJSON?.msg || 'Data gagal dihapus');
+                    }
+                });
+            }
+        });
     </script>
-
 </body>
 </html>

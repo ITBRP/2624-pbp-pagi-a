@@ -1,54 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tambah Buku | PBP Pagi A</title>
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary">
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="text-primary fw-semibold small mb-1">PBP Kelas Pagi A</div>
+                        <h1 class="h3 mb-4">Tambah Buku</h1>
+                        <div id="pesan" class="alert alert-danger d-none" role="alert"></div>
+                        <form id="myForm" enctype="multipart/form-data" novalidate>
+                            <div class="mb-3">
+                                <label class="form-label" for="book_title">Judul buku</label>
+                                <input type="text" class="form-control" id="book_title" name="book_title">
+                                <div class="error title small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="book_author">Penulis</label>
+                                <input type="text" class="form-control" id="book_author" name="book_author">
+                                <div class="error author small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="book_publisher">Penerbit</label>
+                                <input type="text" class="form-control" id="book_publisher" name="book_publisher">
+                                <div class="error publisher small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="book_published_year">Tahun terbit</label>
+                                <input type="text" class="form-control" id="book_published_year" name="book_published_year">
+                                <div class="error published_year small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="book_isbn">ISBN</label>
+                                <input type="text" class="form-control" id="book_isbn" name="book_isbn" aria-describedby="info-isbn">
+                                <div id="info-isbn" class="form-text">Gunakan 10–20 karakter, hanya angka dan tanda hubung.</div>
+                                <div class="error isbn small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="book_cover">Sampul (opsional)</label>
+                                <input type="file" class="form-control" id="book_cover" name="book_cover">
+                                <div class="form-text">JPG, JPEG atau PNG.</div>
+                                <div class="error cover small text-danger"></div>
+                            </div>
+                            <button id="simpan" type="submit" class="btn btn-primary">Simpan</button>
+                            <a href="select.html" class="btn btn-outline-secondary">Lihat Data</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-<a href="select.html">Lihat Data</a>
-<form id="myForm">
-    <input type="text" name="book_title" placeholder="Masukkan judul buku"><br>
-    <span class="error book_title" style="color: red;"></span><br>
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+    <script>
+        $('#myForm').on('submit', function (e) {
+            e.preventDefault();
+            let formData = new FormData(this);
 
-    <input type="text" name="book_author" placeholder="Masukkan author"><br>
-    <span class="error book_author" style="color: red;"></span><br>
-
-    <input type="text" name="book_publisher" placeholder="Masukkan publisher"><br>
-    <span class="error book_publisher" style="color: red;"></span><br>
-
-    <input type="text" name="book_published_year" placeholder="Masukkan tahun terbit"><br>
-    <span class="error book_published_year" style="color: red;"></span><br>
-
-    <input type="text" name="book_isbn" placeholder="Masukkan isbn"><br>
-    <span class="error book_isbn" style="color: red;"></span><br>
-
-    <input type="file" name="book_cover"><br>
-    <span class="error book_cover" style="color: red;"></span><br>
-    <button type="submit">Kirim</button>
-</form>
-
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-
-<script>
-    $('#myForm').on('submit', function (e) {
-        e.preventDefault();
-        let formData = new FormData(this);
-        // console.log(formData);
-
-        $.ajax({
-            url: 'https://php.test/kampus/belajargit-pagi-a/pbp/be/create.php', // ganti sesuai endpoint API kamu
-            type: 'POST',
-            data: formData,
-            processData: false, // biarkan browser kirim apa adanya (FormData)
-            contentType: false, // biarkan header otomatis
-            beforeSend: function(){
-                $('.error').text("");
-            },
-            success: function (response) {
-                alert(response.msg);
-                $('#myForm').trigger('reset');
-            },
-            error: function (xhr, responseText) {
-                response = JSON.parse(xhr.responseText);
-                // console.log(response);
-                Object.entries(response.errors).forEach(([key, val]) => {
-                    $(`.error.${key}`).text(val);
-                });
-            }
+            $.ajax({
+                url: base_url+'create.php',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                beforeSend: function(){
+                    $('.error').text("");
+                    $('#pesan').addClass('d-none');
+                    $('#simpan').prop('disabled', true);
+                },
+                success: function (response) {
+                    alert(response.msg);
+                    $('#myForm').trigger('reset');
+                },
+                error: function (xhr) {
+                    let response = xhr.responseJSON;
+                    if(response && response.errors){
+                        Object.entries(response.errors).forEach(([key, val]) => {
+                            $(`.error.${key}`).text(val);
+                        });
+                    }else{
+                        $('#pesan').removeClass('d-none').text(response?.msg || 'Data gagal disimpan');
+                    }
+                },
+                complete: function(){
+                    $('#simpan').prop('disabled', false);
+                }
+            });
         });
-    });
-</script>
+    </script>
+</body>
+</html>

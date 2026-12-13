@@ -1,1 +1,1 @@
-INSERT IGNORE INTO peminjaman(anggota_id,buku_id,tanggal_pinjam,batas_pengembalian,status) VALUES (2,2,'2026-12-15','2026-12-22','Aktif'),(1,1,'2026-12-01','2026-12-08','Selesai');
+INSERT IGNORE INTO peminjaman(anggota_id,buku_id,tanggal_pinjam,batas_pengembalian,status) VALUES (2,2,'2026-12-15','2026-12-22','Aktif'),(1,1,'2026-12-01','2026-12-08','Selesai'),(1,3,'2026-12-12','2026-12-19','Selesai');

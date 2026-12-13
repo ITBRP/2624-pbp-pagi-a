@@ -1,4 +1,4 @@
-// Rute bersama. Setiap empat kode membuka satu fitur.
+// Setiap fitur menghubungkan empat tugas dan satu contoh uji GET.
 var daftarModul = [
     {
         "nama": "Profil petugas",
@@ -11,7 +11,13 @@ var daftarModul = [
         "path": "akun/profil",
         "grup": "Akun",
         "baca": "Profil saya",
-        "aksi": "Perbarui profil"
+        "aksi": "Perbarui profil",
+        "parameter": "",
+        "kolom": [
+            "username",
+            "nama",
+            "telepon"
+        ]
     },
     {
         "nama": "Aktivitas masuk",
@@ -24,7 +30,12 @@ var daftarModul = [
         "path": "akun/aktivitas",
         "grup": "Akun",
         "baca": "Riwayat login",
-        "aksi": "Ganti password"
+        "aksi": "Ganti password",
+        "parameter": "",
+        "kolom": [
+            "id",
+            "waktu_masuk"
+        ]
     },
     {
         "nama": "Katalog buku",
@@ -37,7 +48,14 @@ var daftarModul = [
         "path": "buku/katalog",
         "grup": "Buku",
         "baca": "Daftar buku",
-        "aksi": "Tambah buku"
+        "aksi": "Tambah buku",
+        "parameter": "?q=Web",
+        "kolom": [
+            "id",
+            "kode_buku",
+            "judul",
+            "stok_tersedia"
+        ]
     },
     {
         "nama": "Identitas buku",
@@ -50,7 +68,13 @@ var daftarModul = [
         "path": "buku/detail",
         "grup": "Buku",
         "baca": "Detail buku",
-        "aksi": "Edit identitas"
+        "aksi": "Edit identitas",
+        "parameter": "?id=1",
+        "kolom": [
+            "id",
+            "judul",
+            "penulis"
+        ]
     },
     {
         "nama": "Sampul buku",
@@ -63,7 +87,13 @@ var daftarModul = [
         "path": "buku/sampul",
         "grup": "Buku",
         "baca": "Buku tanpa sampul",
-        "aksi": "Unggah sampul"
+        "aksi": "Unggah sampul",
+        "parameter": "?q=Web",
+        "kolom": [
+            "id",
+            "judul",
+            "sampul"
+        ]
     },
     {
         "nama": "Pembersihan katalog",
@@ -76,7 +106,13 @@ var daftarModul = [
         "path": "buku/arsip",
         "grup": "Buku",
         "baca": "Buku tanpa transaksi",
-        "aksi": "Hapus buku"
+        "aksi": "Hapus buku",
+        "parameter": "?q=Komputer",
+        "kolom": [
+            "id",
+            "kode_buku",
+            "judul"
+        ]
     },
     {
         "nama": "Keanggotaan",
@@ -89,7 +125,14 @@ var daftarModul = [
         "path": "anggota/daftar",
         "grup": "Anggota",
         "baca": "Daftar anggota",
-        "aksi": "Daftarkan anggota"
+        "aksi": "Daftarkan anggota",
+        "parameter": "?q=Nisa",
+        "kolom": [
+            "id",
+            "kode_anggota",
+            "nama",
+            "program_studi"
+        ]
     },
     {
         "nama": "Kontak anggota",
@@ -102,7 +145,13 @@ var daftarModul = [
         "path": "anggota/kontak",
         "grup": "Anggota",
         "baca": "Kartu anggota",
-        "aksi": "Edit kontak"
+        "aksi": "Edit kontak",
+        "parameter": "?id=1",
+        "kolom": [
+            "id",
+            "nama",
+            "telepon"
+        ]
     },
     {
         "nama": "Status anggota",
@@ -115,7 +164,14 @@ var daftarModul = [
         "path": "anggota/status",
         "grup": "Anggota",
         "baca": "Anggota per status",
-        "aksi": "Ubah status anggota"
+        "aksi": "Ubah status anggota",
+        "parameter": "?aktif=1",
+        "kolom": [
+            "id",
+            "nama",
+            "aktif",
+            "pinjaman_aktif"
+        ]
     },
     {
         "nama": "Administrasi anggota",
@@ -128,7 +184,13 @@ var daftarModul = [
         "path": "anggota/hapus",
         "grup": "Anggota",
         "baca": "Anggota tanpa riwayat",
-        "aksi": "Hapus anggota"
+        "aksi": "Hapus anggota",
+        "parameter": "?q=Dinda",
+        "kolom": [
+            "id",
+            "nama",
+            "aktif"
+        ]
     },
     {
         "nama": "Peminjaman",
@@ -141,7 +203,13 @@ var daftarModul = [
         "path": "pinjam/baru",
         "grup": "Peminjaman",
         "baca": "Buku tersedia",
-        "aksi": "Catat peminjaman"
+        "aksi": "Catat peminjaman",
+        "parameter": "?q=Web",
+        "kolom": [
+            "id",
+            "judul",
+            "stok_tersedia"
+        ]
     },
     {
         "nama": "Perpanjangan",
@@ -154,7 +222,14 @@ var daftarModul = [
         "path": "pinjam/perpanjang",
         "grup": "Peminjaman",
         "baca": "Pinjaman aktif",
-        "aksi": "Perpanjang batas"
+        "aksi": "Perpanjang batas",
+        "parameter": "?anggota_id=2",
+        "kolom": [
+            "id",
+            "nama",
+            "judul",
+            "batas_pengembalian"
+        ]
     },
     {
         "nama": "Riwayat pinjam",
@@ -167,7 +242,14 @@ var daftarModul = [
         "path": "pinjam/riwayat",
         "grup": "Peminjaman",
         "baca": "Riwayat per anggota",
-        "aksi": "Cetak bukti pinjam"
+        "aksi": "Cetak bukti pinjam",
+        "parameter": "?anggota_id=2",
+        "kolom": [
+            "id",
+            "nama",
+            "judul",
+            "status"
+        ]
     },
     {
         "nama": "Pengembalian",
@@ -180,7 +262,13 @@ var daftarModul = [
         "path": "kembali/proses",
         "grup": "Pengembalian",
         "baca": "Pinjaman belum kembali",
-        "aksi": "Catat pengembalian"
+        "aksi": "Catat pengembalian",
+        "parameter": "?id=1",
+        "kolom": [
+            "id",
+            "anggota_id",
+            "buku_id"
+        ]
     },
     {
         "nama": "Riwayat kembali",
@@ -193,7 +281,14 @@ var daftarModul = [
         "path": "kembali/riwayat",
         "grup": "Pengembalian",
         "baca": "Daftar pengembalian",
-        "aksi": "Cetak tanda terima"
+        "aksi": "Cetak tanda terima",
+        "parameter": "?kondisi=Baik",
+        "kolom": [
+            "id",
+            "judul",
+            "kondisi",
+            "hari_terlambat"
+        ]
     },
     {
         "nama": "Reservasi buku",
@@ -206,7 +301,14 @@ var daftarModul = [
         "path": "reservasi/antrean",
         "grup": "Reservasi",
         "baca": "Antrean reservasi",
-        "aksi": "Buat reservasi"
+        "aksi": "Buat reservasi",
+        "parameter": "?buku_id=3",
+        "kolom": [
+            "id",
+            "nama",
+            "judul",
+            "status"
+        ]
     },
     {
         "nama": "Tindak lanjut reservasi",
@@ -219,7 +321,14 @@ var daftarModul = [
         "path": "reservasi/status",
         "grup": "Reservasi",
         "baca": "Antrean siap dihubungi",
-        "aksi": "Tutup reservasi"
+        "aksi": "Tutup reservasi",
+        "parameter": "",
+        "kolom": [
+            "id",
+            "nama",
+            "telepon",
+            "stok_tersedia"
+        ]
     },
     {
         "nama": "Keterlambatan",
@@ -232,7 +341,14 @@ var daftarModul = [
         "path": "laporan/terlambat",
         "grup": "Laporan",
         "baca": "Lewat jatuh tempo",
-        "aksi": "Cetak rekap keterlambatan"
+        "aksi": "Cetak rekap keterlambatan",
+        "parameter": "?tanggal=2026-12-24",
+        "kolom": [
+            "id",
+            "nama",
+            "batas_pengembalian",
+            "hari_terlambat"
+        ]
     },
     {
         "nama": "Popularitas buku",
@@ -245,7 +361,13 @@ var daftarModul = [
         "path": "laporan/populer",
         "grup": "Laporan",
         "baca": "Buku sering dipinjam",
-        "aksi": "Cetak peringkat periode"
+        "aksi": "Cetak peringkat periode",
+        "parameter": "",
+        "kolom": [
+            "kode_buku",
+            "judul",
+            "jumlah"
+        ]
     },
     {
         "nama": "Statistik program studi",
@@ -258,7 +380,13 @@ var daftarModul = [
         "path": "laporan/prodi",
         "grup": "Laporan",
         "baca": "Anggota per prodi",
-        "aksi": "Cetak aktivitas prodi"
+        "aksi": "Cetak aktivitas prodi",
+        "parameter": "",
+        "kolom": [
+            "program_studi",
+            "aktif",
+            "total"
+        ]
     },
     {
         "nama": "Kondisi koleksi",
@@ -271,7 +399,13 @@ var daftarModul = [
         "path": "laporan/kondisi",
         "grup": "Laporan",
         "baca": "Buku kembali rusak",
-        "aksi": "Cetak kondisi periode"
+        "aksi": "Cetak kondisi periode",
+        "parameter": "?q=Basis",
+        "kolom": [
+            "id",
+            "judul",
+            "tanggal_kembali"
+        ]
     },
     {
         "nama": "Ketersediaan koleksi",
@@ -284,7 +418,13 @@ var daftarModul = [
         "path": "laporan/stok",
         "grup": "Laporan",
         "baca": "Stok menipis",
-        "aksi": "Cetak rekap stok"
+        "aksi": "Cetak rekap stok",
+        "parameter": "?batas=4",
+        "kolom": [
+            "kode_buku",
+            "judul",
+            "stok_tersedia"
+        ]
     },
     {
         "nama": "Sirkulasi harian",
@@ -297,7 +437,13 @@ var daftarModul = [
         "path": "laporan/harian",
         "grup": "Laporan",
         "baca": "Transaksi hari ini",
-        "aksi": "Cetak sirkulasi periode"
+        "aksi": "Cetak sirkulasi periode",
+        "parameter": "?tanggal=2026-12-15",
+        "kolom": [
+            "tanggal",
+            "pinjam",
+            "kembali"
+        ]
     },
     {
         "nama": "Dashboard perpustakaan",
@@ -310,6 +456,12 @@ var daftarModul = [
         "path": "laporan/ringkasan",
         "grup": "Laporan",
         "baca": "Indikator layanan",
-        "aksi": "Cetak ringkasan layanan"
+        "aksi": "Cetak ringkasan layanan",
+        "parameter": "",
+        "kolom": [
+            "judul",
+            "anggota",
+            "aktif"
+        ]
     }
 ];

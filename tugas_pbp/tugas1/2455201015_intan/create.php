@@ -120,7 +120,7 @@ if (count($errors) > 0) {
 
 // proses insert
 // $koneksi = mysqli_connect('127.0.0.1', 'root', 'root', 'kampus_26_pagia', '952');
-$koneksi = new mysqli('127.0.0.1', 'root', 'root', 'kampus_26_pagia', '952');
+$koneksi = new mysqli('localhost', 'root', '', 'api_perpustakaan');
 
 
 if($statusCover){
@@ -128,10 +128,10 @@ if($statusCover){
         $namaCover = md5(date('dmyhis')) . "." . $fileExt;
         move_uploaded_file($_FILES['book_cover']['tmp_name'], 'img/' . $namaCover);
     }
-    $sql = "INSERT INTO buku (title, author, publisher, published_year, isbn, cover) 
+    $sql = "INSERT INTO books (title, author, publisher, published_year, isbn, cover) 
     VALUES('$book_title', '$book_author', '$book_publisher', '$book_published_year', '$book_isbn', '$namaCover')";
 }else{
-    $sql = "INSERT INTO buku (title, author, publisher, published_year, isbn) 
+    $sql = "INSERT INTO books (title, author, publisher, published_year, isbn) 
     VALUES('$book_title', '$book_author', '$book_publisher', '$book_published_year', '$book_isbn')";  
 }
 mysqli_query($koneksi, $sql);

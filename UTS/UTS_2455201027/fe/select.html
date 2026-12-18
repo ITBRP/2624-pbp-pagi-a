@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Daftar Keberangkatan</title>
+    <link rel="stylesheet" href="assets/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Daftar Keberangkatan Antar-Jemput</h4>
+        <a href="create.html" class="btn btn-primary">+ Tambah</a>
+    </div>
+
+    <div id="detail" class="card mb-3 d-none">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <h5>Detail Jadwal</h5>
+                <button class="btn btn-sm btn-outline-secondary" id="tutupDetail">Tutup</button>
+            </div>
+            <div id="isiDetail"></div>
+        </div>
+    </div>
+
+    <div class="table-responsive bg-white shadow-sm">
+        <table class="table table-bordered align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th><th>Peta</th><th>Halte</th><th>Trayek</th>
+                    <th>Pengemudi</th><th>Kuota</th><th>Waktu</th><th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="daftar"></tbody>
+        </table>
+    </div>
+</div>
+
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+<script>
+function esc(s) {
+    return $('<div>').text(s == null ? '' : s).html();
+}
+
+function muat() {
+    $.ajax({
+        url: API_URL + 'select.php',
+        type: 'GET',
+        dataType: 'json',
+        success: function (res) {
+            var html = '';
+            if (!res.data || res.data.length === 0) {
+                html = '<tr><td colspan="8" class="text-center text-muted">Belum ada data keberangkatan.</td></tr>';
+            } else {
+                $.each(res.data, function (i, d) {
+                    var img = d.peta_url
+                        ? '<img src="' + esc(d.peta_url) + '" style="height:60px;">'
+                        : '<span class="text-muted">-</span>';
+                    html += '<tr>' +
+                        '<td>' + d.id + '</td>' +
+                        '<td>' + img + '</td>' +
+                        '<td>' + esc(d.halte) + '</td>' +
+                        '<td>' + esc(d.trayek) + '</td>' +
+                        '<td>' + esc(d.pengemudi) + '</td>' +
+                        '<td>' + d.kuota + '</td>' +
+                        '<td>' + esc(d.waktu) + '</td>' +
+                        '<td>' +
+                            '<button class="btn btn-sm btn-info btn-detail" data-id="' + d.id + '">Detail</button> ' +
+                            '<a class="btn btn-sm btn-warning" href="edit.html?id=' + d.id + '">Edit</a> ' +
+                            '<button class="btn btn-sm btn-danger btn-hapus" data-id="' + d.id + '">Hapus</button>' +
+                        '</td></tr>';
+                });
+            }
+            $('#daftar').html(html);
+        },
+        error: function () {
+            $('#daftar').html('<tr><td colspan="8" class="text-center text-danger">Gagal memuat data.</td></tr>');
+        }
+    });
+}
+
+$(document).on('click', '.btn-detail', function () {
+    var id = $(this).data('id');
+    $.ajax({
+        url: API_URL + 'select_by_id.php?id=' + id,
+        type: 'GET',
+        dataType: 'json',
+        success: function (res) {
+            var d = res.data;
+            var img = d.peta_url ? '<img src="' + esc(d.peta_url) + '" style="max-height:150px;" class="mt-2">' : '';
+            $('#isiDetail').html(
+                '<p class="mb-1">ID: ' + d.id + '</p>' +
+                '<p class="mb-1">Halte: ' + esc(d.halte) + '</p>' +
+                '<p class="mb-1">Trayek: ' + esc(d.trayek) + '</p>' +
+                '<p class="mb-1">Pengemudi: ' + esc(d.pengemudi) + '</p>' +
+                '<p class="mb-1">Kuota: ' + d.kuota + '</p>' +
+                '<p class="mb-1">Waktu: ' + esc(d.waktu) + '</p>' + img
+            );
+            $('#detail').removeClass('d-none');
+        },
+        error: function (xhr) {
+            alert((xhr.responseJSON && xhr.responseJSON.msg) || 'Terjadi kesalahan');
+        }
+    });
+});
+
+$('#tutupDetail').on('click', function () {
+    $('#detail').addClass('d-none');
+});
+
+$(document).on('click', '.btn-hapus', function () {
+    var id = $(this).data('id');
+    if (!confirm('Yakin ingin menghapus data ini?')) return;
+    $.ajax({
+        url: API_URL + 'delete.php?id=' + id,
+        type: 'DELETE',
+        dataType: 'json',
+        success: function () {
+            $('#detail').addClass('d-none');
+            muat();
+        },
+        error: function (xhr) {
+            alert((xhr.responseJSON && xhr.responseJSON.msg) || 'Terjadi kesalahan');
+            muat();
+        }
+    });
+});
+
+muat();
+</script>
+</body>
+</html>

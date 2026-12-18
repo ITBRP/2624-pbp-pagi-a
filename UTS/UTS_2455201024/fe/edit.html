@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Penyewa Stan | UTS</title>
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary">
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="text-primary fw-semibold small mb-1">
+                            UTS CRUD Penyewa Stan Bazar
+                        </div>
+
+                        <h1 class="h3 mb-4">Edit Data Penyewa Stan</h1>
+
+                        <div id="pesan" class="alert alert-danger d-none" role="alert"></div>
+
+                        <form id="myForm" enctype="multipart/form-data" novalidate>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="stan_blok">Blok Stan</label>
+                                <input type="text" class="form-control"
+                                    id="stan_blok" name="stan_blok">
+                                <div class="error blok small text-danger"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="stan_meja">Nomor Meja</label>
+                                <input type="number" class="form-control"
+                                    id="stan_meja" name="stan_meja" min="1" max="4">
+                                <div class="error meja small text-danger"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="stan_usaha">Nama Usaha</label>
+                                <input type="text" class="form-control"
+                                    id="stan_usaha" name="stan_usaha">
+                                <div class="error usaha small text-danger"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="stan_bidang">Bidang Usaha</label>
+                                <select class="form-select" id="stan_bidang" name="stan_bidang">
+                                    <option value="">-- Pilih Bidang Usaha --</option>
+                                    <option value="Kuliner">Kuliner</option>
+                                    <option value="Kerajinan">Kerajinan</option>
+                                    <option value="Busana">Busana</option>
+                                </select>
+                                <div class="error bidang small text-danger"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="stan_listrik">Listrik</label>
+                                <select class="form-select" id="stan_listrik" name="stan_listrik">
+                                    <option value="">-- Pilih Kebutuhan Listrik --</option>
+                                    <option value="Ya">Ya</option>
+                                    <option value="Tidak">Tidak</option>
+                                </select>
+                                <div class="error listrik small text-danger"></div>
+                            </div>
+
+                            <img id="gambar" alt="Logo usaha saat ini"
+                                class="d-none rounded mb-2" width="100">
+
+                            <div class="mb-3">
+                                <label class="form-label" for="stan_logo">Logo Usaha (Opsional)</label>
+                                <input type="file" class="form-control"
+                                    id="stan_logo" name="stan_logo" accept=".jpg,.jpeg,.png">
+                                <div class="form-text">
+                                    JPG, JPEG atau PNG. Kosongkan jika logo tetap sama.
+                                </div>
+                                <div class="error logo small text-danger"></div>
+                            </div>
+
+                            <button id="simpan" type="submit"
+                                class="btn btn-primary" disabled>
+                                Simpan Perubahan
+                            </button>
+
+                            <a href="select.html" class="btn btn-outline-secondary">
+                                Batal
+                            </a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+
+    <script>
+        // Ambil ID dari alamat URL.
+        let id = new URLSearchParams(window.location.search).get('id');
+
+        // Periksa ID sebelum meminta data ke backend.
+        if (!id || !/^[1-9]\d*$/.test(id)) {
+            $('#pesan').removeClass('d-none').text('ID tidak valid');
+        } else {
+            // Ambil data penyewa stan berdasarkan ID.
+            $.ajax({
+                url: base_url + 'select_by_id.php?id=' + encodeURIComponent(id),
+                type: 'GET',
+
+                success: function(res) {
+                    let row = res.data;
+
+                    // Isi form dengan data yang diterima dari database.
+                    $('#stan_blok').val(row.blok);
+                    $('#stan_meja').val(row.meja);
+                    $('#stan_usaha').val(row.usaha);
+                    $('#stan_bidang').val(row.bidang);
+                    $('#stan_listrik').val(row.listrik);
+
+                    // Tampilkan logo lama jika tersedia.
+                    if (row.logo_url) {
+                        $('#gambar').attr('src', row.logo_url)
+                            .removeClass('d-none');
+                    }
+
+                    // Aktifkan tombol setelah data berhasil dimuat.
+                    $('#simpan').prop('disabled', false);
+                },
+
+                error: function(xhr) {
+                    $('#pesan').removeClass('d-none')
+                        .text(xhr.responseJSON?.msg || 'Data gagal dimuat');
+                }
+            });
+        }
+
+        // Proses pengiriman form edit.
+        $('#myForm').on('submit', function(e) {
+            e.preventDefault();
+
+            let formData = new FormData(this);
+
+            $.ajax({
+                url: base_url + 'update.php?id=' + encodeURIComponent(id),
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+
+                beforeSend: function() {
+                    $('.error').text('');
+                    $('#pesan').addClass('d-none');
+                    $('#simpan').prop('disabled', true);
+                },
+
+                success: function(response) {
+                    alert(response.msg);
+                    window.location.href = 'select.html';
+                },
+
+                error: function(xhr) {
+                    let response = xhr.responseJSON;
+
+                    if (response && response.errors) {
+                        Object.entries(response.errors).forEach(([key, val]) => {
+                            $('.error.' + key).text(val);
+                        });
+                    } else {
+                        $('#pesan').removeClass('d-none')
+                            .text(response?.msg || 'Data gagal disimpan');
+                    }
+                },
+
+                complete: function() {
+                    $('#simpan').prop('disabled', false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -92,7 +92,7 @@ if (!isset($_POST['stan_blok']) || !is_string($_POST['stan_blok'])) {
     $stan_blok = trim($_POST['stan_blok']);
 
     if (!preg_match('/^[A-F]:[0-9]{2}$/D', $stan_blok)) {
-        $errors['blok'] = 'Blok harus berformat A:01 sampai F:99';
+        $errors['blok'] = 'Format kode stan harus seperti C:14';
     }
 }
 
@@ -103,7 +103,7 @@ if (!isset($_POST['stan_meja']) || !is_string($_POST['stan_meja'])) {
     $stan_meja = trim($_POST['stan_meja']);
 
     if (!preg_match('/^[1-4]$/D', $stan_meja)) {
-        $errors['meja'] = 'Nomor meja harus berupa angka 1 sampai 4';
+        $errors['meja'] = 'Jumlah meja harus bilangan bulat antara 1 sampai 4';
     }
 }
 
@@ -136,7 +136,7 @@ if (!isset($_POST['stan_listrik']) || !is_string($_POST['stan_listrik'])) {
     $stan_listrik = $_POST['stan_listrik'];
 
     if (!in_array($stan_listrik, ['Ya', 'Tidak'], true)) {
-        $errors['listrik'] = 'Pilihan listrik harus Ya atau Tidak';
+        $errors['listrik'] = 'Sambungan listrik harus Ya atau Tidak';
     }
 }
 
@@ -167,7 +167,7 @@ if (isset($_FILES['stan_logo']) && $_FILES['stan_logo']['error'] !== UPLOAD_ERR_
         $mime = mime_content_type($file['tmp_name']);
 
         if (!isset($allowed[$fileExt]) || $mime !== $allowed[$fileExt]) {
-            $errors['logo'] = 'File harus JPG, JPEG atau PNG';
+            $errors['logo'] = 'Logo harus JPG, JPEG, atau PNG';
         } else {
             $statusLogo = true;
         }

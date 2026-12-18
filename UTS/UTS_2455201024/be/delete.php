@@ -23,7 +23,7 @@ if (!$id || $id < 1) {
     http_response_code(400);
     echo json_encode([
         'status' => 'error',
-        'msg' => 'ID harus berupa bilangan bulat positif'
+        'msg' => 'ID tidak valid'
     ]);
     exit();
 }

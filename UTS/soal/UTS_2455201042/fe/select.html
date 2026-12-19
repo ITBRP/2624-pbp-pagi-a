@@ -1,0 +1,310 @@
+
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Data Penitipan Hewan | PBP Pagi A</title>
+
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-body-tertiary">
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-xl-11">
+
+            <!-- HEADER -->
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                <div>
+                    <div class="text-primary fw-semibold small mb-1">
+                        PBP Kelas Pagi A
+                    </div>
+
+                    <h1 class="h3 mb-1">Data Penitipan Hewan</h1>
+
+                    <p class="text-secondary mb-0">
+                        Daftar hewan yang sedang atau pernah dititipkan.
+                    </p>
+                </div>
+
+                <a href="create.html" class="btn btn-primary">
+                    + Tambah Penitipan
+                </a>
+            </div>
+
+            <!-- PESAN -->
+            <div id="pesan" class="alert d-none" role="alert"></div>
+
+            <!-- TABEL -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle mb-0" id="myTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-3">No.</th>
+                                    <th>Nama Hewan</th>
+                                    <th>Jenis Hewan</th>
+                                    <th>Kode Kandang</th>
+                                    <th>Lama (Malam)</th>
+                                    <th>Perawatan</th>
+                                    <th>Foto</th>
+                                    <th class="text-center">Aksi</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr>
+                                    <td colspan="8" class="text-center py-4">
+                                        Memuat data...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- JAVASCRIPT -->
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+
+<script>
+
+// =====================================
+// FUNGSI ESCAPE HTML
+// =====================================
+
+function escapeHTML(value) {
+    return $('<div>').text(value ?? '').html();
+}
+
+
+// =====================================
+// FUNGSI PESAN
+// =====================================
+
+function tampilPesan(pesan, jenis) {
+    $('#pesan')
+        .removeClass('d-none alert-success alert-danger')
+        .addClass('alert-' + jenis)
+        .text(pesan);
+}
+
+
+// =====================================
+// MENAMPILKAN DATA PENITIPAN
+// =====================================
+
+function showTable() {
+
+    let tbody = $('#myTable tbody');
+
+    tbody.html(`
+        <tr>
+            <td colspan="8" class="text-center py-4">
+                Memuat data...
+            </td>
+        </tr>
+    `);
+
+    if (typeof base_url === 'undefined') {
+        tbody.html(`
+            <tr>
+                <td colspan="8" class="text-center text-danger py-4">
+                    File env.js tidak berhasil dimuat.
+                </td>
+            </tr>
+        `);
+        return;
+    }
+
+    $.ajax({
+        url: base_url + 'select.php',
+        type: 'GET',
+        dataType: 'json',
+
+        success: function(res) {
+
+            tbody.empty();
+
+            if (!res.data || res.data.length === 0) {
+                tbody.html(`
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-secondary">
+                            Belum ada data penitipan hewan.
+                            <br>
+                            Silakan klik Tambah Penitipan untuk memasukkan data.
+                        </td>
+                    </tr>
+                `);
+                return;
+            }
+
+            $.each(res.data, function(index, row) {
+
+                let id = Number(row.id);
+
+                let hewan = escapeHTML(row.hewan);
+                let jenis = escapeHTML(row.jenis);
+                let kandang = escapeHTML(row.kandang);
+                let malam = escapeHTML(row.malam);
+                let perawatan = escapeHTML(row.perawatan);
+
+                // MENAMPILKAN FOTO
+                let gambar = '-';
+
+                if (row.foto_url) {
+                    let fotoURL = escapeHTML(row.foto_url);
+
+                    gambar = `
+                        <img
+                            src="${fotoURL}"
+                            width="65"
+                            height="65"
+                            class="rounded border"
+                            style="object-fit: cover;"
+                            alt="Foto hewan"
+                            onerror="this.style.display='none';"
+                        >
+                    `;
+                }
+
+                tbody.append(`
+                    <tr>
+                        <td class="ps-3">${index + 1}</td>
+
+                        <td class="fw-semibold">${hewan}</td>
+
+                        <td>
+                            <span class="badge bg-info text-dark">
+                                ${jenis}
+                            </span>
+                        </td>
+
+                        <td>${kandang}</td>
+
+                        <td>${malam} malam</td>
+
+                        <td style="min-width:180px;">
+                            ${perawatan}
+                        </td>
+
+                        <td>${gambar}</td>
+
+                        <td class="text-center text-nowrap">
+                            <a
+                                href="edit.html?id=${id}"
+                                class="btn btn-sm btn-success mb-1">
+                                Edit
+                            </a>
+
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-danger btn-hapus mb-1"
+                                data-id="${id}">
+                                Hapus
+                            </button>
+                        </td>
+                    </tr>
+                `);
+
+            });
+
+        },
+
+        error: function(xhr) {
+
+            console.error('Kesalahan mengambil data:', xhr.responseText);
+
+            let pesanError = 'Data gagal dimuat.';
+
+            if (xhr.status === 404) {
+                pesanError = 'File select.php tidak ditemukan. Periksa lokasi folder backend.';
+            } else if (xhr.status === 500) {
+                pesanError = 'Terjadi kesalahan pada server PHP.';
+            } else if (xhr.status === 200) {
+                pesanError = 'Respons server bukan JSON yang valid.';
+            } else {
+                pesanError += ' Periksa Apache, MySQL, dan koneksi server.';
+            }
+
+            tbody.html(`
+                <tr>
+                    <td colspan="8" class="text-center text-danger py-4">
+                        ${escapeHTML(pesanError)}
+                    </td>
+                </tr>
+            `);
+
+        }
+    });
+}
+
+
+// =====================================
+// PROSES HAPUS DATA
+// =====================================
+
+$(document).on('click', '.btn-hapus', function() {
+
+    let idData = $(this).data('id');
+
+    if (!confirm('Apakah Anda yakin ingin menghapus data penitipan hewan ini?')) {
+        return;
+    }
+
+    $.ajax({
+        url: base_url + 'delete.php?id=' + encodeURIComponent(idData),
+        type: 'DELETE',
+        dataType: 'json',
+
+        success: function(res) {
+
+            tampilPesan(
+                res.msg || 'Data berhasil dihapus.',
+                'success'
+            );
+
+            showTable();
+
+        },
+
+        error: function(xhr) {
+
+            console.error('Kesalahan menghapus data:', xhr.responseText);
+
+            let response = xhr.responseJSON;
+
+            tampilPesan(
+                response?.msg || 'Data gagal dihapus. Periksa koneksi server.',
+                'danger'
+            );
+
+        }
+    });
+
+});
+
+
+// =====================================
+// JALANKAN SAAT HALAMAN DIBUKA
+// =====================================
+
+$(document).ready(function() {
+    showTable();
+});
+
+</script>
+
+</body>
+</html>

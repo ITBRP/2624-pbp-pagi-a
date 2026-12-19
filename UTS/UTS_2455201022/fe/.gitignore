@@ -1,0 +1,11 @@
+# File konfigurasi lokal
+assets/env.js
+
+# File sementara
+*.log
+*.tmp
+
+# Cache
+.cache/
+.DS_Store
+Thumbs.db

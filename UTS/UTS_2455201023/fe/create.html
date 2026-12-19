@@ -1,0 +1,227 @@
+
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tambah Usulan Mural</title>
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-body-tertiary">
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <div class="text-primary fw-semibold">
+                        SISTEM INFORMASI KAMPUS
+                    </div>
+
+                    <h2 class="fw-bold mb-2">
+                        Form Usulan Mural
+                    </h2>
+
+                    <p class="text-secondary mb-4">
+                        Masukkan informasi rancangan mural
+                        yang ingin diusulkan untuk lingkungan kampus.
+                    </p>
+
+                    <div id="pesan"
+                        class="alert alert-danger d-none"></div>
+
+                    <form id="myForm"
+                        enctype="multipart/form-data">
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Kode Dinding
+                            </label>
+
+                            <input type="text"
+                                class="form-control"
+                                name="mural_dinding"
+                                placeholder="Contoh: 1.A"
+                                required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Nama Seniman
+                            </label>
+
+                            <input type="text"
+                                class="form-control"
+                                name="mural_seniman"
+                                placeholder="Masukkan nama seniman"
+                                required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Gaya Mural
+                            </label>
+
+                            <select class="form-select"
+                                name="mural_gaya"
+                                required>
+
+                                <option value="">
+                                    Pilih gaya mural
+                                </option>
+
+                                <option value="Geometris">
+                                    Geometris
+                                </option>
+
+                                <option value="Realis">
+                                    Realis
+                                </option>
+
+                                <option value="Abstrak">
+                                    Abstrak
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Luas Mural (m²)
+                            </label>
+
+                            <input type="number"
+                                class="form-control"
+                                name="mural_luas"
+                                min="2"
+                                max="80"
+                                placeholder="Contoh: 20"
+                                required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Konsep Mural
+                            </label>
+
+                            <textarea
+                                class="form-control"
+                                name="mural_konsep"
+                                rows="4"
+                                minlength="20"
+                                maxlength="180"
+                                placeholder="Jelaskan konsep mural yang diusulkan..."
+                                required></textarea>
+
+                            <div class="form-text">
+                                Isi 20–180 karakter.
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">
+                                Gambar Rancangan Mural
+                            </label>
+
+                            <input type="file"
+                                class="form-control"
+                                name="mural_rancangan"
+                                accept=".jpg,.jpeg,.png"
+                                required>
+
+                            <div class="form-text">
+                                Format JPG, JPEG, atau PNG.
+                                Maksimal 2 MB.
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                            id="simpan"
+                            class="btn btn-primary">
+                            Simpan Usulan
+                        </button>
+
+                        <a href="select.html"
+                            class="btn btn-outline-secondary">
+                            Kembali
+                        </a>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+
+<script>
+
+$("#myForm").on("submit", function(e) {
+
+    e.preventDefault();
+
+    let formData = new FormData(this);
+
+    $.ajax({
+
+        url: base_url + "create.php",
+        type: "POST",
+        data: formData,
+
+        processData: false,
+        contentType: false,
+
+        beforeSend: function() {
+
+            $("#simpan").prop("disabled", true);
+
+            $("#pesan")
+                .addClass("d-none")
+                .text("");
+
+        },
+
+        success: function(res) {
+
+            alert(res.msg);
+
+            window.location.href = "select.html";
+
+        },
+
+        error: function(xhr) {
+
+            let response = xhr.responseJSON;
+
+            $("#pesan")
+                .removeClass("d-none")
+                .text(
+                    response?.msg ||
+                    "Usulan mural gagal disimpan."
+                );
+
+        },
+
+        complete: function() {
+
+            $("#simpan").prop("disabled", false);
+
+        }
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>

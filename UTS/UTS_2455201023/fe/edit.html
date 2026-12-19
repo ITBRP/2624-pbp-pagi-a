@@ -1,0 +1,300 @@
+
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Usulan Mural</title>
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-body-tertiary">
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <div class="text-primary fw-semibold">
+                        SISTEM INFORMASI KAMPUS
+                    </div>
+
+                    <h2 class="fw-bold mb-2">
+                        Edit Usulan Mural
+                    </h2>
+
+                    <p class="text-secondary mb-4">
+                        Perbarui informasi usulan mural kampus.
+                    </p>
+
+                    <div id="pesan"
+                        class="alert alert-danger d-none"></div>
+
+                    <form id="myForm"
+                        enctype="multipart/form-data">
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Kode Dinding
+                            </label>
+
+                            <input type="text"
+                                class="form-control"
+                                name="mural_dinding"
+                                required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Nama Seniman
+                            </label>
+
+                            <input type="text"
+                                class="form-control"
+                                name="mural_seniman"
+                                required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Gaya Mural
+                            </label>
+
+                            <select class="form-select"
+                                name="mural_gaya"
+                                required>
+
+                                <option value="Geometris">
+                                    Geometris
+                                </option>
+
+                                <option value="Realis">
+                                    Realis
+                                </option>
+
+                                <option value="Abstrak">
+                                    Abstrak
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Luas Mural (m²)
+                            </label>
+
+                            <input type="number"
+                                class="form-control"
+                                name="mural_luas"
+                                min="2"
+                                max="80"
+                                required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Konsep Mural
+                            </label>
+
+                            <textarea
+                                class="form-control"
+                                name="mural_konsep"
+                                rows="4"
+                                minlength="20"
+                                maxlength="180"
+                                required></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Rancangan Saat Ini
+                            </label>
+
+                            <div>
+                                <img id="gambar"
+                                    src=""
+                                    alt="Rancangan mural saat ini"
+                                    class="rounded border mb-2"
+                                    style="max-width: 220px; display:none;">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">
+                                Ganti Gambar Rancangan
+                            </label>
+
+                            <input type="file"
+                                class="form-control"
+                                name="mural_rancangan"
+                                accept=".jpg,.jpeg,.png">
+
+                            <div class="form-text">
+                                Kosongkan jika tidak ingin mengganti gambar.
+                                Format JPG, JPEG, atau PNG maksimal 2 MB.
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                            id="simpan"
+                            class="btn btn-primary"
+                            disabled>
+                            Simpan Perubahan
+                        </button>
+
+                        <a href="select.html"
+                            class="btn btn-outline-secondary">
+                            Batal
+                        </a>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+
+<script>
+
+let id = new URLSearchParams(
+    window.location.search
+).get("id");
+
+if (!id) {
+
+    $("#pesan")
+        .removeClass("d-none")
+        .text("ID usulan mural tidak ditemukan.");
+
+} else {
+
+    $.ajax({
+
+        url: base_url +
+            "select_by_id.php?id=" +
+            encodeURIComponent(id),
+
+        type: "GET",
+
+        success: function(res) {
+
+            let row = res.data;
+
+            $('[name="mural_dinding"]').val(
+                row.mural_dinding
+            );
+
+            $('[name="mural_seniman"]').val(
+                row.mural_seniman
+            );
+
+            $('[name="mural_gaya"]').val(
+                row.mural_gaya
+            );
+
+            $('[name="mural_luas"]').val(
+                row.mural_luas
+            );
+
+            $('[name="mural_konsep"]').val(
+                row.mural_konsep
+            );
+
+            if (row.mural_rancangan) {
+
+                $("#gambar")
+                    .attr("src", row.mural_rancangan)
+                    .show();
+
+            }
+
+            $("#simpan").prop("disabled", false);
+
+        },
+
+        error: function(xhr) {
+
+            $("#pesan")
+                .removeClass("d-none")
+                .text(
+                    xhr.responseJSON?.msg ||
+                    "Data gagal dimuat."
+                );
+
+        }
+
+    });
+
+}
+
+$("#myForm").on("submit", function(e) {
+
+    e.preventDefault();
+
+    let formData = new FormData(this);
+
+    $.ajax({
+
+        url: base_url +
+            "update.php?id=" +
+            encodeURIComponent(id),
+
+        type: "POST",
+        data: formData,
+
+        processData: false,
+        contentType: false,
+
+        beforeSend: function() {
+
+            $("#simpan").prop("disabled", true);
+
+            $("#pesan")
+                .addClass("d-none")
+                .text("");
+
+        },
+
+        success: function(res) {
+
+            alert(res.msg);
+
+            window.location.href = "select.html";
+
+        },
+
+        error: function(xhr) {
+
+            $("#pesan")
+                .removeClass("d-none")
+                .text(
+                    xhr.responseJSON?.msg ||
+                    "Data gagal diperbarui."
+                );
+
+        },
+
+        complete: function() {
+
+            $("#simpan").prop("disabled", false);
+
+        }
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>

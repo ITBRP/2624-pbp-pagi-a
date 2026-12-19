@@ -1,87 +1,67 @@
 <?php
-// Hapus satu buku sesuai ID yang dipilih pada tabel di select.html.
-// Header ini memberi tahu jQuery bahwa isi respons berupa JSON dengan teks UTF-8.
-header("Content-Type: application/json; charset=UTF-8");
+    header('Content-Type: application/json; charset=utf-8');
 
-// API ini menerima DELETE untuk menghapus data.
-// Jika metode lain dipakai, kirim status 405. exit() menghentikan PHP agar proses di bawah tidak ikut berjalan.
-if ($_SERVER['REQUEST_METHOD'] !== 'DELETE') {
-    http_response_code(405);
-    // json_encode mengubah array PHP menjadi teks JSON. echo mengirimnya ke pemanggil API.
-    echo json_encode([
-        'status' => 'error',
-        'msg' => 'Method tidak diizinkan'
-    ]);
-    exit();
-}
+    function out($code, $arr) {
+        http_response_code($code);
+        echo json_encode($arr);
+        exit;
+    }
 
-// CEK ID
-// Baca id dari bagian ?id= pada URL dan periksa apakah nilainya bilangan bulat.
-$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-// Tolak ID yang hilang, salah format, nol, atau negatif sebelum menjalankan query.
-if (!$id || $id < 1) {
-    http_response_code(400);
-    echo json_encode([
-        'status' => 'error',
-        'msg' => 'ID harus berupa bilangan bulat positif'
-    ]);
-    exit();
-}
+    if ($_SERVER['REQUEST_METHOD'] !== 'DELETE') {
+        out(405, ['status' => 'error', 'msg' => 'Method tidak diizinkan']);
+    }
 
-// Muat koneksi MySQL dan alamat backend dari pengaturan lokal.
-include('assets/env.php');
+    $id = $_GET['id'] ?? '';
 
-// WHERE membatasi pencarian di tabel buku ke baris dengan ID yang diminta.
-$q = "SELECT * FROM buku WHERE id = $id";
-// Jalankan SELECT. Jika MySQL gagal menjalankannya, beri tahu pemanggil lewat status 500.
-$result = $koneksi->query($q);
-if (!$result) {
-    http_response_code(500);
-    echo json_encode([
-        'status' => 'error',
-        'msg' => 'Server error'
-    ]);
-    exit();
-}
+    if (!is_string($id) || !preg_match('/^[1-9][0-9]*$/D', $id)) {
+        out(400, ['status' => 'error', 'msg' => 'ID tidak valid']);
+    }
 
-// Simpan nama gambar sebelum barisnya dihapus dari database.
-$row = $result->fetch_assoc();
-// Query bisa berhasil tanpa menemukan baris. Kembalikan 404 jika ID tersebut tidak ada.
-if (!$row) {
-    http_response_code(404);
-    echo json_encode([
-        'status' => 'error',
-        'msg' => 'Data not found'
-    ]);
-    exit();
-}
+    $id = (int)$id;
 
-// WHERE id membatasi penghapusan ke satu baris. Tanpa WHERE, semua baris bisa terhapus.
-$sql = "DELETE FROM buku WHERE id = $id";
-// Jalankan DELETE terlebih dahulu. Jika gagal, hentikan proses supaya file gambar tetap ada.
-$result = mysqli_query($koneksi, $sql);
-if (!$result) {
-    http_response_code(500);
-    echo json_encode([
-        'status' => 'error',
-        'msg' => 'Server error'
-    ]);
-    exit();
-}
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-// HAPUS FILE JIKA ADA
-// Setelah DELETE berhasil, cari file gambar di folder assets/img pada server.
-// basename mengambil nama file saja. __DIR__ menunjuk ke folder tempat kode PHP ini berada.
-$fileLama = __DIR__ . '/assets/img/' . basename($row['cover'] ?? '');
-// Panggil unlink hanya jika file benar-benar ada di folder gambar.
-if (is_file($fileLama)) {
-    unlink($fileLama);
-}
+    try {
+        // Menggunakan koneksi dari env.php
+        require __DIR__ . '/assets/env.php';
+        $conn = $koneksi;
 
-// Kirim kembali ID yang dihapus agar pemanggil dapat mengenali data yang sudah dihapus.
-http_response_code(200);
-echo json_encode([
-    'status' => 'success',
-    'msg' => 'Delete data success',
-    'data' => ['id' => $id]
-]);
+        // Cek data dan mengambil nama gambar
+        $stmt = $conn->prepare("SELECT peta FROM jadwal_jemput WHERE id = ?");
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
+
+        $r = $stmt->get_result()->fetch_assoc();
+
+        if (!$r) {
+            out(404, ['status' => 'error', 'msg' => 'Data not found']);
+        }
+
+        // Hapus data dari database
+        $stmt = $conn->prepare("DELETE FROM jadwal_jemput WHERE id = ?");
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
+
+        // Hapus gambar jika tersedia
+        $peta = (string)$r['peta'];
+
+        if ($peta !== '') {
+            $p = __DIR__ . '/assets/img/' . basename($peta);
+
+            if (is_file($p)) {
+                unlink($p);
+            }
+        }
+
+        out(200, [
+            'status' => 'success',
+            'msg' => 'Delete data success',
+            'data' => ['id' => $id]
+        ]);
+
+    } catch (Throwable $e) {
+        // Catat detail error ke log Apache
+        error_log($e->getMessage());
+
+        out(500, ['status' => 'error', 'msg' => 'Server error']);
+    }

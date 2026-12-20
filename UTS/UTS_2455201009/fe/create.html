@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tambah Pesanan Katering</title>
+    <link rel="stylesheet" href="assets/bootstrap.min.css">
+</head>
+<body>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <h4 class="fw-bold mb-3">Tambah Pesanan Katering</h4>
+            <div id="alert" class="alert alert-danger d-none"></div>
+
+            <form id="form" class="bg-light border rounded-3 p-4" novalidate>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Nama acara</label>
+                        <input type="text" name="saji_acara" class="form-control" placeholder="Seminar Kewirausahaan">
+                        <div class="text-danger small mt-1" id="err-acara"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Pilihan menu</label>
+                        <select name="saji_menu" class="form-select">
+                            <option value="Ayam">Ayam</option>
+                            <option value="Ikan">Ikan</option>
+                            <option value="Vegetarian">Vegetarian</option>
+                        </select>
+                        <div class="text-danger small mt-1" id="err-menu"></div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold">Jumlah porsi</label>
+                        <input type="text" name="saji_porsi" class="form-control" placeholder="50">
+                        <div class="text-danger small mt-1" id="err-porsi"></div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold">Kode gedung tujuan</label>
+                        <input type="text" name="saji_gedung" class="form-control" placeholder="FKM/2">
+                        <div class="text-danger small mt-1" id="err-gedung"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Petunjuk antar</label>
+                        <textarea name="saji_arahan" class="form-control" rows="3" placeholder="Titipkan di meja registrasi"></textarea>
+                        <div class="text-danger small mt-1" id="err-arahan"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Denah tujuan (opsional)</label>
+                        <input type="file" name="saji_denah" class="form-control">
+                        <div class="text-danger small mt-1" id="err-denah"></div>
+                    </div>
+                    <div class="col-12 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Simpan</button>
+                        <a href="select.html" class="btn btn-outline-secondary">Lihat Data</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+<script>
+// Alamat backend dari env.js. Jika env.js kosong atau tidak terbaca, pakai ../be/ agar halaman tetap jalan.
+var BE = (typeof API_URL !== 'undefined') ? API_URL : '../be/';
+
+// Pesan kegagalan: pakai pesan JSON dari API, atau tampilkan kode HTTP dan isi respons agar penyebabnya terlihat.
+function pesanGagal(xhr) {
+    var res = xhr.responseJSON;
+    if (res && res.msg) { return res.msg; }
+    var teks = (xhr.responseText || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().substring(0, 300);
+    return 'Gagal (HTTP ' + xhr.status + '). ' + teks;
+}
+$('#form').on('submit', function (e) {
+    e.preventDefault();
+
+    // Bersihkan pesan lama. Isian lain tetap dipertahankan.
+    $('#alert').addClass('d-none');
+    $('[id^="err-"]').text('');
+    $('.form-control, .form-select').removeClass('is-invalid');
+
+    $.ajax({
+        url: BE + 'create.php',
+        type: 'POST',
+        data: new FormData(this),
+        processData: false,
+        contentType: false,
+        dataType: 'json',
+        success: function () {
+            window.location.href = 'select.html';
+        },
+        error: function (xhr) {
+            var res = xhr.responseJSON;
+            if (res && res.errors) {
+                $.each(res.errors, function (kolom, pesan) {
+                    $('#err-' + kolom).text(pesan);
+                    $('[name="saji_' + kolom + '"]').addClass('is-invalid');
+                });
+            } else {
+                $('#alert').text(pesanGagal(xhr)).removeClass('d-none');
+            }
+        }
+    });
+});
+</script>
+</body>
+</html>

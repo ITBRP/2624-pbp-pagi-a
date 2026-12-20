@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Barang Temuan</title>
+    <link rel="stylesheet" href="assets/bootstrap.min.css">
+</head>
+
+<body>
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-7">
+                <div class="card shadow">
+                    <div class="card-header text-center">
+                        <h4>Edit Barang Temuan</h4>
+                    </div>
+
+                    <div class="card-body">
+                        <div id="pesan"></div>
+
+                        <form id="formEdit" enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <label class="form-label">Nama Benda</label>
+                                <input type="text" name="temu_benda" id="benda" class="form-control">
+                                <div class="text-danger" id="error_benda"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Jumlah</label>
+                                <input type="number" name="temu_jumlah" id="jumlah" class="form-control">
+                                <div class="text-danger" id="error_jumlah"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Lokasi</label>
+                                <input type="text" name="temu_lokasi" id="lokasi" class="form-control">
+                                <div class="text-danger" id="error_lokasi"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Ciri-ciri</label>
+                                <textarea name="temu_ciri" id="ciri" class="form-control"></textarea>
+                                <div class="text-danger" id="error_ciri"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Status</label>
+                                <select name="temu_status" id="status" class="form-select">
+                                    <option value="">Pilih Status</option>
+                                    <option value="Disimpan">Disimpan</option>
+                                    <option value="Diambil">Diambil</option>
+                                </select>
+                                <div class="text-danger" id="error_status"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Foto Bukti Saat Ini</label>
+                                <div id="fotoLama"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Ganti Foto Bukti (Opsional)</label>
+                                <input type="file" name="temu_bukti" class="form-control" accept=".jpg,.jpeg,.png">
+                                <div class="text-danger" id="error_bukti"></div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100">
+                                Simpan Perubahan
+                            </button>
+
+                            <a href="select.html" class="btn btn-secondary w-100 mt-2">
+                                Kembali
+                            </a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            var params = new URLSearchParams(window.location.search);
+            var id = params.get("id");
+
+            if (!id || !/^[1-9][0-9]*$/.test(id)) {
+                $("#pesan").html(
+                    '<div class="alert alert-danger">ID tidak valid.</div>'
+                );
+                $("#formEdit").hide();
+                return;
+            }
+
+            // Mengambil data lama berdasarkan ID
+            $.ajax({
+                url: base_url + "select_by_id.php?id=" + encodeURIComponent(id),
+                type: "GET",
+                dataType: "json",
+
+                success: function (response) {
+                    var data = response.data;
+
+                    $("#benda").val(data.benda);
+                    $("#jumlah").val(data.jumlah);
+                    $("#lokasi").val(data.lokasi);
+                    $("#ciri").val(data.ciri);
+                    $("#status").val(data.status);
+
+                    if (data.bukti) {
+                        $("<img>")
+                            .attr("src", base_url + "assets/img/" +
+                                encodeURIComponent(data.bukti))
+                            .attr("alt", "Foto bukti lama")
+                            .css({
+                                width: "150px",
+                                height: "150px",
+                                objectFit: "cover"
+                            })
+                            .appendTo("#fotoLama");
+                    } else {
+                        $("#fotoLama").text("Belum ada foto.");
+                    }
+                },
+
+                error: function (xhr) {
+                    $("#formEdit").hide();
+
+                    if (xhr.status === 404) {
+                        $("#pesan").html(
+                            '<div class="alert alert-danger">Data tidak ditemukan.</div>'
+                        );
+                    } else {
+                        $("#pesan").html(
+                            '<div class="alert alert-danger">Gagal mengambil data.</div>'
+                        );
+                    }
+                }
+            });
+
+            // Mengirim perubahan
+            $("#formEdit").submit(function (e) {
+                e.preventDefault();
+
+                $(".text-danger").text("");
+                $("#pesan").html("");
+
+                var formData = new FormData(this);
+
+                $.ajax({
+                    url: base_url + "update.php?id=" + encodeURIComponent(id),
+                    type: "POST",
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    dataType: "json",
+
+                    success: function (response) {
+                        alert("Data berhasil diperbarui!");
+                        window.location.href = "select.html";
+                    },
+
+                    error: function (xhr) {
+                        if (xhr.status === 400) {
+                            var response = xhr.responseJSON;
+
+                            if (response.errors) {
+                                $.each(response.errors, function (key, value) {
+                                    $("#error_" + key).text(value);
+                                });
+                            } else {
+                                $("#pesan").html(
+                                    '<div class="alert alert-danger">' +
+                                    response.msg +
+                                    '</div>'
+                                );
+                            }
+                        } else if (xhr.status === 404) {
+                            $("#pesan").html(
+                                '<div class="alert alert-danger">Data tidak ditemukan.</div>'
+                            );
+                        } else {
+                            $("#pesan").html(
+                                '<div class="alert alert-danger">Terjadi kesalahan pada server.</div>'
+                            );
+                        }
+                    }
+                });
+            });
+
+        });
+    </script>
+
+</body>
+
+</html>

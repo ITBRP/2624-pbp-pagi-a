@@ -7,6 +7,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit();
 }
 // Tabel peminjaman. Parameter peminjaman_id, tanggal_kembali, kondisi.
-// Ganti respons 501 di bawah dengan pekerjaan pada Issue. Lihat be/contoh/aksi.php.
+// Ganti respons 501 di bawah dengan pekerjaan pada Issue. Lihat be/contoh/catatan.php.
 http_response_code(501);
 echo json_encode(['status'=>'error','msg'=>'PA-062 belum diimplementasikan.']);

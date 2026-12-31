@@ -1,0 +1,766 @@
+{
+  "info": {
+    "name": "UAS PA · Perpustakaan",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Gunakan tombol Unduh koleksi di petunjuk.html agar alamat server terisi otomatis. Kirim 01 Login, lalu 02 Coba API contoh. Jalankan satu request sesuai kartu. Untuk POST dan DELETE isi data latihan sendiri."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{uas_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "uas_api",
+      "value": ""
+    },
+    {
+      "key": "uas_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Login",
+      "request": {
+        "method": "POST",
+        "url": "{{uas_api}}/auth/login.php",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "username",
+              "type": "text",
+              "value": "admin"
+            },
+            {
+              "key": "password",
+              "type": "text",
+              "value": "admin"
+            }
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('uas_token');",
+              "pm.test('Login berhasil dan token disimpan', function () {",
+              "    pm.response.to.have.status(200);",
+              "    const token = pm.response.json().data.token;",
+              "    pm.expect(token).to.be.a('string').and.have.lengthOf(64);",
+              "    pm.collectionVariables.set('uas_token', token);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('uas_token');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Coba API contoh",
+      "request": {
+        "method": "GET",
+        "url": "{{uas_api}}/contoh/baca.php",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('API menerima token', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json().status).to.eql('success');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API baca",
+      "item": [
+        {
+          "name": "PA-001 Profil saya",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/akun/profil/baca.php",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-002 Riwayat login",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/akun/aktivitas/baca.php",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-003 Daftar buku",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/buku/katalog/baca.php?q=Web",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-004 Detail buku",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/buku/detail/baca.php?id=1",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-005 Buku tanpa sampul",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/buku/sampul/baca.php?q=Web",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-006 Buku tanpa transaksi",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/buku/arsip/baca.php?q=Komputer",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-007 Daftar anggota",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/anggota/daftar/baca.php?q=Nisa",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-008 Kartu anggota",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/anggota/kontak/baca.php?id=1",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-009 Anggota per status",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/anggota/status/baca.php?aktif=1",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-010 Anggota tanpa riwayat",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/anggota/hapus/baca.php?q=Dinda",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-011 Buku tersedia",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/pinjam/baru/baca.php?q=Web",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-012 Pinjaman aktif",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/pinjam/perpanjang/baca.php?anggota_id=2",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-013 Riwayat per anggota",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/pinjam/riwayat/baca.php?anggota_id=2",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-014 Pinjaman belum kembali",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/kembali/proses/baca.php?id=1",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-015 Daftar pengembalian",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/kembali/riwayat/baca.php?kondisi=Baik",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-016 Antrean reservasi",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/reservasi/antrean/baca.php?buku_id=3",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-017 Antrean siap dihubungi",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/reservasi/status/baca.php",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-018 Lewat jatuh tempo",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/laporan/terlambat/baca.php?tanggal=2026-12-24",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-019 Buku sering dipinjam",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/laporan/populer/baca.php",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-020 Anggota per prodi",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/laporan/prodi/baca.php",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-021 Buku kembali rusak",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/laporan/kondisi/baca.php?q=Basis",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-022 Stok menipis",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/laporan/stok/baca.php?batas=4",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-023 Transaksi hari ini",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/laporan/harian/baca.php?tanggal=2026-12-15",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-024 Indikator layanan",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/laporan/ringkasan/baca.php",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "API aksi",
+      "item": [
+        {
+          "name": "PA-049 Perbarui profil",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/akun/profil/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nama",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "telepon",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PA-050 Ganti password",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/akun/aktivitas/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "password_lama",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "password_baru",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "ulangi",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PA-051 Tambah buku",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/buku/katalog/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "kode_buku",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "judul",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "penulis",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "stok_tersedia",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PA-052 Edit identitas",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/buku/detail/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "judul",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "penulis",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PA-053 Unggah sampul",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/buku/sampul/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "sampul",
+                  "type": "file",
+                  "src": null
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PA-054 Hapus buku",
+          "request": {
+            "method": "DELETE",
+            "url": "{{uas_api}}/buku/arsip/aksi.php?id=",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-055 Daftarkan anggota",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/anggota/daftar/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "kode_anggota",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "nama",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "program_studi",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "telepon",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PA-056 Edit kontak",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/anggota/kontak/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "nama",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "telepon",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PA-057 Ubah status anggota",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/anggota/status/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "aktif",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PA-058 Hapus anggota",
+          "request": {
+            "method": "DELETE",
+            "url": "{{uas_api}}/anggota/hapus/aksi.php?id=",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-059 Catat peminjaman",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/pinjam/baru/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "anggota_id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "buku_id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "tanggal_pinjam",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "batas_pengembalian",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PA-060 Perpanjang batas",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/pinjam/perpanjang/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "batas_pengembalian",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PA-061 Cetak bukti pinjam",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/pinjam/riwayat/aksi.php?id=1",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-062 Catat pengembalian",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/kembali/proses/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "peminjaman_id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "tanggal_kembali",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "kondisi",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PA-063 Cetak tanda terima",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/kembali/riwayat/aksi.php?id=1",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-064 Buat reservasi",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/reservasi/antrean/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "anggota_id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "buku_id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "tanggal",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PA-065 Tutup reservasi",
+          "request": {
+            "method": "POST",
+            "url": "{{uas_api}}/reservasi/status/aksi.php",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id",
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "key": "status",
+                  "type": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PA-066 Cetak rekap keterlambatan",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/laporan/terlambat/aksi.php?tanggal=2026-12-24",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-067 Cetak peringkat periode",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/laporan/populer/aksi.php?awal=2026-12-01&akhir=2026-12-31",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-068 Cetak aktivitas prodi",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/laporan/prodi/aksi.php?awal=2026-12-01&akhir=2026-12-31",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-069 Cetak kondisi periode",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/laporan/kondisi/aksi.php?awal=2026-12-01&akhir=2026-12-31",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-070 Cetak rekap stok",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/laporan/stok/aksi.php?batas=2",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-071 Cetak sirkulasi periode",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/laporan/harian/aksi.php?awal=2026-12-01&akhir=2026-12-31",
+            "header": []
+          }
+        },
+        {
+          "name": "PA-072 Cetak ringkasan layanan",
+          "request": {
+            "method": "GET",
+            "url": "{{uas_api}}/laporan/ringkasan/aksi.php?tanggal=2026-12-24",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "url": "{{uas_api}}/auth/logout.php",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ([200, 401].includes(pm.response.code)) pm.collectionVariables.unset('uas_token');"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

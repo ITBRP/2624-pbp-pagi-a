@@ -1,7 +1,7 @@
 // Setiap fitur menghubungkan empat tugas dan satu contoh uji GET.
 var daftarModul = [
     {
-        "nama": "Profil petugas",
+        "nama": "Profil saya",
         "kode": [
             "PA-001",
             "PA-025",

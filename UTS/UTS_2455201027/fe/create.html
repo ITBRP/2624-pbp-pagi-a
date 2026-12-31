@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tambah Keberangkatan</title>
+    <link rel="stylesheet" href="assets/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+    <div class="d-flex justify-content-center">
+        <div class="card shadow-sm w-100" style="max-width:600px;">
+            <div class="card-body">
+                <h4 class="mb-3 text-center">Tambah Keberangkatan Antar-Jemput</h4>
+                <form id="form" novalidate>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Halte awal</label>
+                            <select name="jemput_halte" class="form-select">
+                                <option value="Stasiun">Stasiun</option>
+                                <option value="Terminal">Terminal</option>
+                                <option value="Asrama">Asrama</option>
+                            </select>
+                            <div class="text-danger small" id="err-halte"></div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Kode trayek</label>
+                            <input type="text" name="jemput_trayek" class="form-control">
+                            <div class="text-danger small" id="err-trayek"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nama pengemudi</label>
+                        <input type="text" name="jemput_pengemudi" class="form-control">
+                        <div class="text-danger small" id="err-pengemudi"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Kuota penumpang</label>
+                        <input type="text" name="jemput_kuota" class="form-control">
+                        <div class="text-danger small" id="err-kuota"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Waktu berangkat</label>
+                        <select name="jemput_waktu" class="form-select">
+                            <option value="Pagi">Pagi</option>
+                            <option value="Siang">Siang</option>
+                            <option value="Sore">Sore</option>
+                        </select>
+                        <div class="text-danger small" id="err-waktu"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Peta titik jemput (opsional)</label>
+                        <input type="file" name="jemput_peta" class="form-control">
+                        <div class="text-danger small" id="err-peta"></div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Simpan</button>
+                        <a href="select.html" class="btn btn-secondary">Lihat Daftar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+<script>
+$('#form').on('submit', function (e) {
+    e.preventDefault();
+    $('[id^="err-"]').text('');
+
+    $.ajax({
+        url: API_URL + 'create.php',
+        type: 'POST',
+        data: new FormData(this),
+        processData: false,
+        contentType: false,
+        dataType: 'json',
+        success: function () {
+            alert('Data berhasil ditambahkan');
+            window.location.href = 'select.html';
+        },
+        error: function (xhr) {
+            var res = xhr.responseJSON || {};
+            if (xhr.status === 400 && res.errors) {
+                $.each(res.errors, function (k, v) {
+                    $('#err-' + k).text(v);
+                });
+            } else {
+                alert(res.msg || 'Terjadi kesalahan');
+            }
+        }
+    });
+});
+</script>
+</body>
+</html>

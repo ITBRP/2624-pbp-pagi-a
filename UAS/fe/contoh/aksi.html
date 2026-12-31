@@ -1,0 +1,39 @@
+<!-- POST dengan FormData. ID kosong untuk tambah, ID terisi untuk ubah. -->
+<form id="form-aksi" novalidate>
+    <input id="id-data" type="hidden">
+    <label for="nama-data">Nama Kategori Buku</label>
+    <input id="nama-data" name="nama" class="form-control" placeholder="Contoh — Referensi">
+    <div id="error-nama" class="text-danger" role="alert"></div>
+    <button id="simpan" class="btn btn-primary mt-3">Tambah kategori buku</button>
+    <button type="reset" class="btn btn-outline-secondary mt-3">Batal</button>
+    <p id="hasil-aksi" class="mt-2" role="status"></p>
+</form>
+<script>
+    $('#form-aksi').on('reset',function () {
+        $('#id-data').val('');
+        $('#simpan').text('Tambah kategori buku');
+        $('#error-nama,#hasil-aksi').text('');
+    });
+    $('#form-aksi').on('submit',function (e) {
+        e.preventDefault();
+        let id = $('#id-data').val();
+        let form = $(this);
+        form.find('button').prop('disabled',true);
+        $('#error-nama,#hasil-aksi').text('');
+        $.ajax({
+            url: base_url+'contoh/aksi.php'+(id ? '?id='+id : ''),
+            type:'POST', data:new FormData(this), processData:false, contentType:false,
+            success:function (res) {
+                if (!form[0].isConnected) return;
+                form.trigger('reset');
+                $('#hasil-aksi').text(res.msg);
+                muatBagian('baca');
+            },
+            error:function (xhr) {
+                $('#error-nama').text(xhr.responseJSON?.errors?.nama || '');
+                $('#hasil-aksi').text(xhr.responseJSON?.msg || 'Permintaan gagal.');
+            },
+            complete:function () { form.find('button').prop('disabled',false); }
+        });
+    });
+</script>

@@ -1,0 +1,1 @@
+INSERT IGNORE INTO anggota(kode_anggota,nama,program_studi,telepon,aktif) VALUES ('AG-014','Nisa Amalia','Informatika','08120000011',1),('AG-015','Rafi Putra','Manajemen','08120000012',1),('AG-016','Dinda Ayu','Akuntansi','08120000013',0);

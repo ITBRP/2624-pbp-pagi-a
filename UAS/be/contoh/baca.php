@@ -1,0 +1,21 @@
+<?php
+// M1. Ambil daftar dan saring berdasarkan nama.
+require_once __DIR__.'/../assets/cek-sesi.php';
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+    http_response_code(405);
+    echo json_encode(['status'=>'error','msg'=>'Gunakan GET.']);
+    exit();
+}
+$q = $_GET['q'] ?? '';
+if (!is_string($q) || mb_strlen($q)>80) {
+    http_response_code(400);
+    echo json_encode(['status'=>'error','msg'=>'Pencarian maksimal 80 karakter.']);
+    exit();
+}
+$stmt = $koneksi->prepare('SELECT id, nama FROM kategori_buku WHERE nama LIKE ? ORDER BY id DESC');
+if (!$stmt || !$stmt->execute(['%'.trim($q).'%'])) {
+    http_response_code(500);
+    echo json_encode(['status'=>'error','msg'=>'Periksa instalasi tabel kategori_buku.']);
+    exit();
+}
+echo json_encode(['status'=>'success','msg'=>'Kategori Buku','data'=>$stmt->get_result()->fetch_all(MYSQLI_ASSOC)]);

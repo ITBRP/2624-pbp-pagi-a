@@ -1,0 +1,4 @@
+
+assets/env.php
+assets/img/*
+!assets/img/.gitkeep

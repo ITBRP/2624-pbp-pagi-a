@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Barang Temuan</title>
+    <link rel="stylesheet" href="assets/bootstrap.min.css">
+
+    <style>
+        .modal-detail {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .modal-detail-content {
+            background: white;
+            width: 100%;
+            max-width: 550px;
+            border-radius: 10px;
+            padding: 25px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .foto-detail {
+            width: 100%;
+            max-height: 250px;
+            object-fit: contain;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container mt-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3>Daftar Barang Temuan</h3>
+            <a href="create.html" class="btn btn-primary">
+                + Tambah Barang
+            </a>
+        </div>
+
+        <div id="pesan"></div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>No</th>
+                        <th>Foto</th>
+                        <th>Nama Benda</th>
+                        <th>Jumlah</th>
+                        <th>Lokasi</th>
+                        <th>Ciri-ciri</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody id="daftarTemuan">
+                    <tr>
+                        <td colspan="8" class="text-center">
+                            Memuat data...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Detail -->
+    <div id="modalDetail" class="modal-detail">
+        <div class="modal-detail-content">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4>Detail Barang Temuan</h4>
+
+                <button type="button"
+                    class="btn btn-secondary btn-sm"
+                    id="tutupModal">
+                    Tutup
+                </button>
+            </div>
+
+            <div id="isiDetail">
+                Memuat detail...
+            </div>
+
+        </div>
+    </div>
+
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            // Menampilkan daftar barang
+            function tampilkanData() {
+                $("#pesan").html("");
+
+                $.ajax({
+                    url: base_url + "select.php",
+                    type: "GET",
+                    dataType: "json",
+
+                    success: function (response) {
+                        var tbody = $("#daftarTemuan");
+                        tbody.empty();
+
+                        if (!response.data || response.data.length === 0) {
+                            tbody.append(
+                                '<tr><td colspan="8" class="text-center">' +
+                                'Belum ada data barang temuan.' +
+                                '</td></tr>'
+                            );
+                            return;
+                        }
+
+                        $.each(response.data, function (index, item) {
+                            var row = $("<tr>");
+
+                            row.append($("<td>").text(index + 1));
+
+                            var foto = $("<td>");
+
+                            if (item.bukti) {
+                                $("<img>")
+                                    .attr("src", base_url + "assets/img/" +
+                                        encodeURIComponent(item.bukti))
+                                    .attr("alt", "Foto bukti")
+                                    .css({
+                                        width: "80px",
+                                        height: "80px",
+                                        objectFit: "cover"
+                                    })
+                                    .appendTo(foto);
+                            } else {
+                                foto.text("Tidak ada foto");
+                            }
+
+                            row.append(foto);
+                            row.append($("<td>").text(item.benda));
+                            row.append($("<td>").text(item.jumlah));
+                            row.append($("<td>").text(item.lokasi));
+                            row.append($("<td>").text(item.ciri));
+                            row.append($("<td>").text(item.status));
+
+                            var aksi = $("<td>");
+
+                            // Tombol Detail
+                            $("<button>")
+                                .addClass("btn btn-info btn-sm mb-1 me-1")
+                                .text("Detail")
+                                .on("click", function () {
+                                    tampilkanDetail(item.id);
+                                })
+                                .appendTo(aksi);
+
+                            // Tombol Edit
+                            $("<a>")
+                                .addClass("btn btn-warning btn-sm mb-1")
+                                .attr("href", "edit.html?id=" +
+                                    encodeURIComponent(item.id))
+                                .text("Edit")
+                                .appendTo(aksi);
+
+                            // Tombol Hapus
+                            $("<button>")
+                                .addClass("btn btn-danger btn-sm")
+                                .text("Hapus")
+                                .on("click", function () {
+                                    hapusData(item.id);
+                                })
+                                .appendTo(aksi);
+
+                            row.append(aksi);
+                            tbody.append(row);
+                        });
+                    },
+
+                    error: function () {
+                        $("#daftarTemuan").html(
+                            '<tr><td colspan="8" class="text-center text-danger">' +
+                            'Gagal mengambil data dari server.' +
+                            '</td></tr>'
+                        );
+                    }
+                });
+            }
+
+
+            // Mengambil detail barang berdasarkan ID
+            function tampilkanDetail(id) {
+
+                $("#modalDetail").css("display", "flex");
+
+                $("#isiDetail").html(
+                    '<p class="text-center">Memuat detail barang...</p>'
+                );
+
+                $.ajax({
+                    url: base_url + "select_by_id.php?id=" +
+                        encodeURIComponent(id),
+
+                    type: "GET",
+                    dataType: "json",
+
+                    success: function (response) {
+
+                        if (response.status !== "success" || !response.data) {
+                            $("#isiDetail").html(
+                                '<div class="alert alert-danger">' +
+                                'Data detail tidak ditemukan.' +
+                                '</div>'
+                            );
+                            return;
+                        }
+
+                        var item = response.data;
+
+                        var isi = $("<div>");
+
+                        // Foto barang
+                        if (item.bukti_url) {
+                            $("<img>")
+                                .attr("src", item.bukti_url)
+                                .attr("alt", "Foto barang temuan")
+                                .addClass("foto-detail")
+                                .appendTo(isi);
+                        } else {
+                            $("<p>")
+                                .addClass("text-muted")
+                                .text("Tidak ada foto barang.")
+                                .appendTo(isi);
+                        }
+
+                        // Informasi barang
+                        function tambahInformasi(label, nilai) {
+                            var baris = $("<p>");
+
+                            $("<strong>")
+                                .text(label + ": ")
+                                .appendTo(baris);
+
+                            $("<span>")
+                                .text(nilai ?? "-")
+                                .appendTo(baris);
+
+                            isi.append(baris);
+                        }
+
+                        tambahInformasi("ID", item.id);
+                        tambahInformasi("Nama Benda", item.benda);
+                        tambahInformasi("Jumlah", item.jumlah);
+                        tambahInformasi("Lokasi", item.lokasi);
+                        tambahInformasi("Ciri-ciri", item.ciri);
+                        tambahInformasi("Status", item.status);
+
+                        $("#isiDetail").empty().append(isi);
+                    },
+
+                    error: function (xhr) {
+                        var pesan = "Gagal mengambil detail barang.";
+
+                        if (xhr.status === 404) {
+                            pesan = "Data barang tidak ditemukan.";
+                        }
+
+                        $("#isiDetail").html(
+                            '<div class="alert alert-danger">' +
+                            pesan +
+                            '</div>'
+                        );
+                    }
+                });
+            }
+
+
+            // Menutup modal detail
+            $("#tutupModal").on("click", function () {
+                $("#modalDetail").hide();
+            });
+
+            // Menutup modal jika klik bagian luar
+            $("#modalDetail").on("click", function (event) {
+                if (event.target === this) {
+                    $(this).hide();
+                }
+            });
+
+
+            // Menghapus barang
+            function hapusData(id) {
+
+                if (!confirm("Apakah kamu yakin ingin menghapus data ini?")) {
+                    return;
+                }
+
+                $.ajax({
+                    url: base_url + "delete.php?id=" +
+                        encodeURIComponent(id),
+
+                    type: "DELETE",
+                    dataType: "json",
+
+                    success: function (response) {
+                        $("#pesan").html(
+                            '<div class="alert alert-success">' +
+                            'Data berhasil dihapus.' +
+                            '</div>'
+                        );
+
+                        tampilkanData();
+                    },
+
+                    error: function () {
+                        $("#pesan").html(
+                            '<div class="alert alert-danger">' +
+                            'Gagal menghapus data.' +
+                            '</div>'
+                        );
+                    }
+                });
+            }
+
+
+            // Menampilkan data saat halaman dibuka
+            tampilkanData();
+
+        });
+    </script>
+
+</body>
+
+</html>

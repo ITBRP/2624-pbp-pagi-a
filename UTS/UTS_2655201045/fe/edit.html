@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Servis Sepeda | PBP Pagi A</title>
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary">
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <h1 class="h3 mb-4">Edit Antrean Servis</h1>
+
+                        <div id="pesan" class="alert alert-danger d-none" role="alert"></div>
+
+                        <form id="myForm" enctype="multipart/form-data" novalidate>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="servis_tiket">Nomor tiket</label>
+                                    <input type="text" class="form-control" id="servis_tiket" name="servis_tiket">
+                                    <div class="error tiket small text-danger"></div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="servis_roda">Diameter roda (inci)</label>
+                                    <input type="text" class="form-control" id="servis_roda" name="servis_roda">
+                                    <div class="error roda small text-danger"></div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="servis_pemilik">Nama pemilik</label>
+                                <input type="text" class="form-control" id="servis_pemilik" name="servis_pemilik">
+                                <div class="error pemilik small text-danger"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="servis_layanan">Jenis servis</label>
+                                <select class="form-select" id="servis_layanan" name="servis_layanan">
+                                    <option value="Rem">Rem</option>
+                                    <option value="Rantai">Rantai</option>
+                                    <option value="Ban">Ban</option>
+                                </select>
+                                <div class="error layanan small text-danger"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="servis_keluhan">Keluhan</label>
+                                <textarea class="form-control" id="servis_keluhan" name="servis_keluhan" rows="3"></textarea>
+                                <div class="error keluhan small text-danger"></div>
+                            </div>
+
+                            <img id="gambar" alt="Foto saat ini" class="d-none rounded mb-2" width="100">
+
+                            <div class="mb-3">
+                                <label class="form-label" for="servis_foto">Foto bagian sepeda (opsional)</label>
+                                <input type="file" class="form-control" id="servis_foto" name="servis_foto">
+                                <div class="form-text">JPG, JPEG atau PNG, maksimal 2 MB. Kosongkan jika gambar tetap sama.</div>
+                                <div class="error foto small text-danger"></div>
+                            </div>
+
+                            <button id="simpan" type="submit" class="btn btn-primary" disabled>Simpan Perubahan</button>
+                            <a href="select.html" class="btn btn-outline-secondary">Batal</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+    <script>
+        let id = new URLSearchParams(window.location.search).get('id');
+
+        $.ajax({
+            url: base_url + 'select_by_id.php?id=' + encodeURIComponent(id),
+            type: 'GET',
+            success: function (res) {
+                let row = res.data;
+                $('#servis_tiket').val(row.tiket);
+                $('#servis_roda').val(row.roda);
+                $('#servis_pemilik').val(row.pemilik);
+                $('#servis_layanan').val(row.layanan);
+                $('#servis_keluhan').val(row.keluhan);
+
+                if (row.foto_url) {
+                    $('#gambar').attr('src', row.foto_url).removeClass('d-none');
+                }
+
+                $('#simpan').prop('disabled', false);
+            },
+            error: function (xhr) {
+                $('#pesan').removeClass('d-none').text(xhr.responseJSON?.msg || 'Data gagal dimuat');
+            }
+        });
+
+        $('#myForm').on('submit', function (e) {
+            e.preventDefault();
+            let formData = new FormData(this);
+
+            $.ajax({
+                url: base_url + 'update.php?id=' + encodeURIComponent(id),
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                beforeSend: function () {
+                    $('.error').text("");
+                    $('#pesan').addClass('d-none');
+                    $('#simpan').prop('disabled', true);
+                },
+                success: function (response) {
+                    alert(response.msg);
+                    window.location.href = 'select.html';
+                },
+                error: function (xhr) {
+                    let response = xhr.responseJSON;
+                    if (response && response.errors) {
+                        Object.entries(response.errors).forEach(([key, val]) => {
+                            $(`.error.${key}`).text(val);
+                        });
+                    } else {
+                        $('#pesan').removeClass('d-none').text(response?.msg || 'Data gagal disimpan');
+                    }
+                },
+                complete: function () {
+                    $('#simpan').prop('disabled', false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

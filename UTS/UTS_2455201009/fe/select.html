@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Daftar Pesanan Katering</title>
+    <link rel="stylesheet" href="assets/bootstrap.min.css">
+</head>
+<body>
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">Daftar Pesanan Katering</h4>
+        <a href="create.html" class="btn btn-primary">Tambah Pesanan</a>
+    </div>
+
+    <div id="alert" class="alert alert-danger d-none"></div>
+
+    <div id="detail" class="card mb-3 d-none">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <h5 class="card-title">Detail Pesanan</h5>
+                <button type="button" class="btn-close" id="tutup-detail"></button>
+            </div>
+            <div id="isi-detail"></div>
+        </div>
+    </div>
+
+    <div class="table-responsive border rounded-3">
+        <table class="table table-striped align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Denah</th>
+                    <th>Acara</th>
+                    <th>Menu</th>
+                    <th>Porsi</th>
+                    <th>Gedung</th>
+                    <th>Petunjuk</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="daftar"></tbody>
+        </table>
+    </div>
+</div>
+
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+<script>
+// Alamat backend dari env.js. Jika env.js kosong atau tidak terbaca, pakai ../be/ agar halaman tetap jalan.
+var BE = (typeof API_URL !== 'undefined') ? API_URL : '../be/';
+
+// Pesan kegagalan: pakai pesan JSON dari API, atau tampilkan kode HTTP dan isi respons agar penyebabnya terlihat.
+function pesanGagal(xhr) {
+    var res = xhr.responseJSON;
+    if (res && res.msg) { return res.msg; }
+    var teks = (xhr.responseText || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().substring(0, 300);
+    return 'Gagal (HTTP ' + xhr.status + '). ' + teks;
+}
+function esc(teks) {
+    return $('<div>').text(teks == null ? '' : teks).html();
+}
+
+function gambar(url, lebar) {
+    if (!url) { return '-'; }
+    return '<img src="' + esc(url) + '" alt="Denah" class="img-thumbnail" style="max-width:' + lebar + 'px">';
+}
+
+function muatData() {
+    $.ajax({
+        url: BE + 'select.php',
+        type: 'GET',
+        dataType: 'json',
+        success: function (res) {
+            var html = '';
+            if (res.data.length === 0) {
+                html = '<tr><td colspan="7" class="text-center text-muted py-4">Belum ada data pesanan.</td></tr>';
+            }
+            $.each(res.data, function (i, d) {
+                html += '<tr>' +
+                    '<td>' + gambar(d.denah_url, 100) + '</td>' +
+                    '<td>' + esc(d.acara) + '</td>' +
+                    '<td>' + esc(d.menu) + '</td>' +
+                    '<td>' + esc(d.porsi) + '</td>' +
+                    '<td>' + esc(d.gedung) + '</td>' +
+                    '<td>' + esc(d.arahan) + '</td>' +
+                    '<td class="text-nowrap">' +
+                        '<button class="btn btn-sm btn-info btn-detail" data-id="' + d.id + '">Detail</button> ' +
+                        '<a class="btn btn-sm btn-warning" href="edit.html?id=' + d.id + '">Ubah</a> ' +
+                        '<button class="btn btn-sm btn-danger btn-hapus" data-id="' + d.id + '">Hapus</button>' +
+                    '</td>' +
+                '</tr>';
+            });
+            $('#daftar').html(html);
+        },
+        error: function (xhr) {
+            var res = xhr.responseJSON;
+            $('#alert').text(pesanGagal(xhr)).removeClass('d-none');
+        }
+    });
+}
+
+$(document).on('click', '.btn-detail', function () {
+    var id = $(this).data('id');
+    $.ajax({
+        url: BE + 'select_by_id.php?id=' + id,
+        type: 'GET',
+        dataType: 'json',
+        success: function (res) {
+            var d = res.data;
+            $('#isi-detail').html(
+                '<p class="mb-1"><b>ID:</b> ' + esc(d.id) + '</p>' +
+                '<p class="mb-1"><b>Acara:</b> ' + esc(d.acara) + '</p>' +
+                '<p class="mb-1"><b>Menu:</b> ' + esc(d.menu) + '</p>' +
+                '<p class="mb-1"><b>Porsi:</b> ' + esc(d.porsi) + '</p>' +
+                '<p class="mb-1"><b>Gedung:</b> ' + esc(d.gedung) + '</p>' +
+                '<p class="mb-2"><b>Petunjuk antar:</b> ' + esc(d.arahan) + '</p>' +
+                gambar(d.denah_url, 250)
+            );
+            $('#detail').removeClass('d-none');
+        },
+        error: function (xhr) {
+            var res = xhr.responseJSON;
+            alert(pesanGagal(xhr));
+        }
+    });
+});
+
+$('#tutup-detail').on('click', function () {
+    $('#detail').addClass('d-none');
+});
+
+$(document).on('click', '.btn-hapus', function () {
+    var id = $(this).data('id');
+    if (!confirm('Yakin ingin menghapus pesanan ini?')) {
+        return;
+    }
+    $.ajax({
+        url: BE + 'delete.php?id=' + id,
+        type: 'DELETE',
+        dataType: 'json',
+        success: function () {
+            $('#detail').addClass('d-none');
+            muatData();
+        },
+        error: function (xhr) {
+            var res = xhr.responseJSON;
+            alert(pesanGagal(xhr));
+            muatData();
+        }
+    });
+});
+
+muatData();
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+INSERT IGNORE INTO buku (kode_buku,judul,penulis,stok_tersedia) VALUES ('BK-027','Dasar Pemrograman Web','Nisa Hana',3),('BK-028','Jaringan Komputer','Arif Budi',2),('BK-029','Basis Data','Rika Sari',0),('BK-030','Pengantar Komputer','Ayu Sari',0);

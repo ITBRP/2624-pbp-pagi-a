@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ubah Pesanan Katering</title>
+    <link rel="stylesheet" href="assets/bootstrap.min.css">
+</head>
+<body>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <h4 class="fw-bold mb-3">Ubah Pesanan Katering</h4>
+            <div id="alert" class="alert alert-danger d-none"></div>
+
+            <form id="form" class="bg-light border rounded-3 p-4" novalidate>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Nama acara</label>
+                        <input type="text" name="saji_acara" class="form-control">
+                        <div class="text-danger small mt-1" id="err-acara"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Pilihan menu</label>
+                        <select name="saji_menu" class="form-select">
+                            <option value="Ayam">Ayam</option>
+                            <option value="Ikan">Ikan</option>
+                            <option value="Vegetarian">Vegetarian</option>
+                        </select>
+                        <div class="text-danger small mt-1" id="err-menu"></div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold">Jumlah porsi</label>
+                        <input type="text" name="saji_porsi" class="form-control">
+                        <div class="text-danger small mt-1" id="err-porsi"></div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold">Kode gedung tujuan</label>
+                        <input type="text" name="saji_gedung" class="form-control">
+                        <div class="text-danger small mt-1" id="err-gedung"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Petunjuk antar</label>
+                        <textarea name="saji_arahan" class="form-control" rows="3"></textarea>
+                        <div class="text-danger small mt-1" id="err-arahan"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Denah tujuan (opsional)</label>
+                        <div>
+                            <img id="preview" class="img-thumbnail mb-2 d-none" style="max-width:200px" alt="Denah saat ini">
+                        </div>
+                        <input type="file" name="saji_denah" class="form-control">
+                        <div class="form-text">Kosongkan jika tidak ingin mengganti gambar.</div>
+                        <div class="text-danger small mt-1" id="err-denah"></div>
+                    </div>
+                    <div class="col-12 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                        <a href="select.html" class="btn btn-outline-secondary">Batal</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+<script>
+// Alamat backend dari env.js. Jika env.js kosong atau tidak terbaca, pakai ../be/ agar halaman tetap jalan.
+var BE = (typeof API_URL !== 'undefined') ? API_URL : '../be/';
+
+// Pesan kegagalan: pakai pesan JSON dari API, atau tampilkan kode HTTP dan isi respons agar penyebabnya terlihat.
+function pesanGagal(xhr) {
+    var res = xhr.responseJSON;
+    if (res && res.msg) { return res.msg; }
+    var teks = (xhr.responseText || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().substring(0, 300);
+    return 'Gagal (HTTP ' + xhr.status + '). ' + teks;
+}
+var id = new URLSearchParams(window.location.search).get('id');
+
+function tampilAlert(pesan) {
+    $('#alert').text(pesan).removeClass('d-none');
+}
+
+// Isi form dari API detail.
+$.ajax({
+    url: BE + 'select_by_id.php?id=' + encodeURIComponent(id),
+    type: 'GET',
+    dataType: 'json',
+    success: function (res) {
+        var d = res.data;
+        $('[name="saji_acara"]').val(d.acara);
+        $('[name="saji_menu"]').val(d.menu);
+        $('[name="saji_porsi"]').val(d.porsi);
+        $('[name="saji_gedung"]').val(d.gedung);
+        $('[name="saji_arahan"]').val(d.arahan);
+        if (d.denah_url) {
+            $('#preview').attr('src', d.denah_url).removeClass('d-none');
+        }
+    },
+    error: function (xhr) {
+        var res = xhr.responseJSON;
+        tampilAlert(pesanGagal(xhr));
+        $('#form').addClass('d-none');
+    }
+});
+
+$('#form').on('submit', function (e) {
+    e.preventDefault();
+
+    $('#alert').addClass('d-none');
+    $('[id^="err-"]').text('');
+    $('.form-control, .form-select').removeClass('is-invalid');
+
+    $.ajax({
+        url: BE + 'update.php?id=' + encodeURIComponent(id),
+        type: 'POST',
+        data: new FormData(this),
+        processData: false,
+        contentType: false,
+        dataType: 'json',
+        success: function () {
+            window.location.href = 'select.html';
+        },
+        error: function (xhr) {
+            var res = xhr.responseJSON;
+            if (res && res.errors) {
+                $.each(res.errors, function (kolom, pesan) {
+                    $('#err-' + kolom).text(pesan);
+                    $('[name="saji_' + kolom + '"]').addClass('is-invalid');
+                });
+            } else {
+                tampilAlert(pesanGagal(xhr));
+            }
+        }
+    });
+});
+</script>
+</body>
+</html>

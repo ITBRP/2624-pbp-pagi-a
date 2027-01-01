@@ -1,120 +1,78 @@
 <!-- BUKA FILE INI DI BROWSER. Pakai alamat server PHP lokal untuk menjalankan aplikasi. -->
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Petunjuk UAS · Pagi A</title><link rel="stylesheet" href="fe/assets/bootstrap.min.css"><link rel="stylesheet" href="fe/assets/kelas.css">
-<style>main{max-width:1040px;margin:30px auto;padding:0 18px}section{margin:20px 0}li{margin:10px 0}code{overflow-wrap:anywhere;color:#205a79}p{margin:.5rem 0}h3{margin-top:20px}td,th{vertical-align:middle}.table a{white-space:nowrap}.top{display:flex;gap:12px;flex-wrap:wrap}.jump{display:inline-block;padding:5px}</style></head>
-<body><header><div class="bar"><a class="brand" href="index.html"><span>PA</span>Perpustakaan</a><a href="https://github.com/ITBRP/2624-pbp-pagi-a/issues" class="help">Issues kelas ↗</a></div></header><main>
+<style>
+main{max-width:1040px;margin:30px auto;padding:0 16px}
+section{margin:18px 0}li{margin:8px 0}ol{padding-left:1.4rem;margin-bottom:0}
+code{overflow-wrap:anywhere;color:#205a79}pre{background:#f2f6f9;padding:14px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+p{margin:.5rem 0}h3{margin:20px 0 8px}h4{font-size:16px;font-weight:650;margin:20px 0 8px}
+.top{display:flex;gap:16px;flex-wrap:wrap}main a{text-decoration:underline}
+.postman{margin:12px 0 18px}.postman a{display:block;cursor:zoom-in;border:1px solid #ced8de;border-radius:10px;overflow:hidden}
+.postman img{display:block;width:100%;height:auto}.postman figcaption{font-size:.92rem;margin-top:.45rem;color:#334e60}
+[id]{scroll-margin-top:1rem}@media(max-width:600px){.panel{padding:16px}.bar{flex-wrap:wrap}.brand{font-size:15px}}
+</style></head>
+<body><header><div class="bar"><a class="brand" href="index.html"><span>PA</span>Perpustakaan</a><a href="https://github.com/ITBRP/2624-pbp-pagi-a/issues" class="help">Card kelas ↗</a></div></header><main>
 <small>PEMROGRAMAN BERBASIS PLATFORM · PAGI A</small><h1>Petunjuk UAS</h1>
-<p>Setiap mahasiswa mengerjakan satu fitur dalam empat Issue. Database, login, navigasi dan tampilan dasar sudah disediakan. Gunakan minggu kelima untuk menguji aplikasi bersama.</p>
-<div class="top mt-3"><a class="btn btn-primary" href="index.html">Buka aplikasi</a><a class="btn btn-outline-secondary" href="#peta">Cari tugas saya</a><a class="btn btn-outline-secondary" href="#ui">Panduan UI dan API</a></div>
-<section class="panel"><h2>1. Siapkan proyek lokal</h2><ol>
-<li>Buka <a href="https://github.com/ITBRP/2624-pbp-pagi-a">repo kelas</a>. Pastikan tidak ada local changes dan branch <code>master</code> sudah dibagikan. Pindah ke branch <code>master</code> lalu pull versi terbaru. Jika repo lama membingungkan, clone ke folder baru dan simpan pekerjaan lama.</li>
-<li>Letakkan repo di <code>C:\xampp\htdocs\2624-pbp-pagi-a</code>. Jalankan Apache dan MySQL. Gunakan PHP 8.0 atau lebih baru. Bootstrap dan jQuery ada di folder assets. Tidak perlu menjalankan npm atau Composer.</li>
-<li>Buka <a href="./" data-url="./">halaman aplikasi</a> di browser. Alamat mengikuti server PHP dan folder tempat petunjuk ini dibuka. Jangan menjalankan aplikasi lewat file:// atau Live Server.</li>
-<li>Buka phpMyAdmin lewat panel server atau <a href="/phpmyadmin/">tautan standar XAMPP</a>. Di phpMyAdmin, pilih <b>Baru</b>. Buat database kosong <code>uas_pbp26_pa</code> dengan utf8mb4. Jika nama itu sudah dipakai proyek lain, gunakan nama baru. Jangan hapus tabel atau impor SQL.</li>
-</ol></section>
-<section class="panel"><h2>2. Konfigurasi lokal dan login</h2>
-<p>Gunakan server lokal dengan PHP 8.0 atau lebih baru, mysqli dengan mysqlnd dan mbstring. Gunakan database khusus <b>Perpustakaan</b> yang dibuat di langkah 1.</p>
-<ol><li><b>XAMPP standar</b> langsung memakai konfigurasi berikut. Jika berbeda, buka <code>UAS/be/assets/</code>. Salin <code>env-contoh.php</code> menjadi <code>env.php</code> di folder yang sama. Edit hasil salinan. Sesuaikan kelima nilai dengan MySQL lokal. Contoh untuk XAMPP standar:</li></ol>
-<pre class="bg-light p-3 rounded">&lt;?php
-$db_host = '127.0.0.1';
-$db_port = 3306;
-$db_user = 'root';
-$db_password = '';
-$db_name = 'uas_pbp26_pa';</pre>
-<p>Jika sudah ada <code>env.php</code>, pengaturannya tetap dipakai. Port Apache dan port MySQL berbeda. Jangan simpan kredensial di JavaScript atau di Git.</p>
-<details class="mb-3"><summary>Konfigurasi Docker dan Herd</summary>
-<p><b>PHP di komputer, MySQL di Docker.</b> Gunakan <code>127.0.0.1</code> dan port yang dipublikasikan Docker. Contoh pemetaan <code>127.0.0.1:952:3306</code> memakai <code>$db_port = 952;</code>. Isi pengguna dan sandi database milikmu di <code>be/assets/env.php</code>.</p>
-<p><b>PHP dan MySQL di container terpisah.</b> Gunakan nama layanan database, misalnya <code>db</code>, dan port internal <code>3306</code>. Variabel container PHP <code>UAS_DB_HOST</code>, <code>UAS_DB_PORT</code>, <code>UAS_DB_USER</code>, <code>UAS_DB_PASSWORD</code> dan <code>UAS_DB_NAME</code> mengesampingkan nilai file jika diisi.</p>
-<p>Publikasikan web hanya ke loopback, misalnya <code>127.0.0.1:8080:80</code>. Jika PHP melihat koneksi dari gateway Docker, isi <code>UAS_DOCKER_GATEWAY</code> di container PHP dengan satu alamat IP gateway tersebut. Jangan membuka aplikasi latihan ke jaringan publik.</p></details>
-<ol start="2"><li>Alamat API lengkap mengikuti browser secara otomatis, termasuk HTTPS, port dan nama folder. Tidak perlu mengedit <code>fe/assets/env.js</code>. Contoh alamat saat ini <code data-url="be/"></code>. Jika salinan lama masih memakai alamat lain, aplikasi mengutamakan folder <code>be/</code> di proyek ini.</li>
-<li>Jalankan <a href="install.php"><b>install.php</b></a> melalui browser di <code data-url="install.php"></code>. Gunakan alamat yang ditampilkan di sini, termasuk port jika ada. Port Apache berbeda dari port MySQL. Installer membuat tabel, data contoh dan akun lokal. Jika gagal, periksa nama database dan koneksi, lalu jalankan ulang. Tabel lain dan sandi yang sudah ada tidak ditimpa.</li>
-<li>Buka <a href="index.html">halaman login</a>. Username awal <code>admin</code> dan password awal <code>admin</code> hanya untuk latihan lokal. Jika sebelumnya sudah ada akun admin, pakai sandi lama. Login berbeda dari akun MySQL.</li>
-<li>Pilih <a href="index.html#DEMO">Data master → Kategori Buku</a>. Cari Teknologi, tambah Referensi, ubah, lalu cetak daftar sebagai PDF. Hapus hanya data latihan yang kamu tambahkan.</li></ol>
-<h3>Ikuti contoh Kategori Buku</h3>
-<p>Tabel <code>kategori_buku</code> menyimpan id dan nama. Telusuri satu permintaan di Network browser, lalu buka file berikut sesuai urutan tugas. Contoh sudah bekerja dan tidak perlu diubah.</p>
-<ol><li>M1 — <code>be/contoh/baca.php</code> mengirim daftar JSON dari MySQL. Coba <a href="be/contoh/baca.php?q=Teknologi">GET dengan pencarian</a> sesudah login.</li>
-<li>M2 — <code>fe/contoh/baca.html</code> memuat daftar, pencarian dan tabel.</li>
-<li>M3 — <code>be/contoh/aksi.php</code> memvalidasi POST untuk tambah atau ubah dan DELETE untuk hapus.</li>
-<li>M4 — <code>fe/contoh/aksi.html</code> mengirim formulir. Lihat tombol hapus dan cetak pada baris tabel di <code>fe/contoh/baca.html</code>.</li></ol>
+<nav class="top"><a href="#instalasi">Instalasi</a><a href="#konfigurasi">Konfigurasi</a><a href="#login">Login frontend</a><a href="#postman">Login backend</a></nav>
+<section class="panel" id="instalasi">
+<h2>1. Instalasi proyek</h2>
+<ol>
+<li>Jalankan Apache dan MySQL di XAMPP dengan PHP 8.0 atau lebih baru.</li>
+<li>Simpan folder <a href="https://github.com/ITBRP/2624-pbp-pagi-a">repo kelas</a> di <code>htdocs</code>. Gunakan branch <code>master</code> yang terbaru.</li>
+<li>Buka <code>UAS/petunjuk.html</code> lewat Apache. Alamat API di halaman ini akan mengikuti folder dan port di komputer kamu.</li>
+<li>Di <a href="/phpmyadmin/">phpMyAdmin</a>, buat database kosong <code>uas_pbp26_pa</code> dengan <code>utf8mb4</code>. Kalau database proyek sudah ada, pakai yang lama.</li>
+</ol>
 </section>
-<section class="panel"><h2>3. Kerjakan satu Issue per minggu</h2>
-<div class="table-responsive"><table class="table"><thead><tr><th>Minggu</th><th>Fokus</th><th>File di folder fitur</th><th>Hasil</th></tr></thead><tbody>
-<tr><td>1</td><td>Backend</td><td><code>be/…/baca.php</code></td><td>GET untuk membaca data</td></tr>
-<tr><td>2</td><td>Frontend</td><td><code>fe/…/baca.html</code></td><td>Tabel atau ringkasan dari API pertama</td></tr>
-<tr><td>3</td><td>Backend</td><td><code>be/…/aksi.php</code></td><td>Validasi dan proses sesuai tugas</td></tr>
-<tr><td>4</td><td>Frontend</td><td><code>fe/…/aksi.html</code></td><td>Form, konfirmasi atau cetak PDF</td></tr>
-<tr><td>5</td><td>Integrasi</td><td>Empat file milik sendiri</td><td>Uji bersama dan perbaiki hasil review</td></tr></tbody></table></div>
-<p>Setiap Issue berbobot 25% dari paket individu. Baca lokasi file dan ketentuan di Issue. Mulai dari branch <code>master</code> yang sudah diperbarui. Buat branch tugas sesuai nama pada Issue dan pindah ke sana. Kerjakan hanya file yang disebutkan. Buat PR ke <code>master</code> untuk tiap Issue. Sertakan tautan Issue, hasil yang diharapkan, hasil aktual dan screenshot. Tunggu integrasi tugas sebelumnya atau koordinasikan dengan dosen bila tugas berikutnya memerlukan file yang belum di-merge.</p>
-<details class="mb-3"><summary>Contoh perintah Git untuk PA-001</summary><p>Dari root repo, periksa <code>git status</code> dan amankan pekerjaan lokal. Ganti branch dan file sesuai Issue sendiri.</p>
-<pre class="bg-light p-3 rounded">git fetch origin
-git switch master
-git pull --ff-only origin master
-git switch -c UAS_PA_001
-# Sesudah mengubah dan menguji satu file
-git add UAS/be/akun/profil/baca.php
-git commit -m "PA-001 Profil saya"
-git push -u origin UAS_PA_001</pre><p>Buka Pull Request dengan base <code>master</code>. Tulis kode dan nomor Issue seperti <code>PA-001 #44</code>. Lampirkan bukti sesuai kartu. Setelah merge, dosen memeriksa hasil dan menutup Issue. Mulai minggu berikutnya dari master terbaru.</p></details>
-<p>Jangan commit env.php, gambar unggahan, akun, cookie, NIM atau password. Gunakan data contoh untuk bukti uji karena PR di repo ini bersifat publik.</p></section>
-<section class="panel"><h2>Target demonstrasi mingguan</h2>
-<p>Sebelum demonstrasi, gunakan branch master yang memuat PR yang telah digabung. Hasil pemeriksaan hanya mencerminkan kode yang ada di komputer ini.</p>
-<ol><li><b>M1 · API baca.</b> Setelah login pilih <b>Cek API minggu 1</b> di beranda. Periksa GET, status, struktur JSON, dan jumlah baris. Klik kode pada hasil untuk melihat JSON. Data kosong harus diuji ulang. HTTP 501 berarti kode awal belum diganti.</li>
-<li><b>M2 · Tampilan baca.</b> Cocokkan data di browser dengan hasil M1. Uji filter, data kosong dan pesan gagal. Aksi simpan belum diperlukan.</li>
-<li><b>M3 · API aksi.</b> Gunakan data awal. Uji sukses dan penolakan di Postman. Cocokkan hasil melalui API baca atau database. Untuk laporan, bandingkan total dengan data sumber.</li>
-<li><b>M4 · Tampilan aksi.</b> Uji form atau cetak di browser. Muat ulang untuk memeriksa hasil. Gunakan data terpisah untuk uji hapus.</li>
-<li><b>M5 · Integrasi.</b> Ikuti skenario di bagian 5 dan periksa logout serta seluruh hasil perbaikan.</li></ol>
-<p>Semua tim boleh mulai paralel. Gunakan urutan ini saat menguji bersama.</p><ol><li>Akun</li><li>Buku dan anggota</li><li>Pinjam, kembali dan reservasi</li><li>Laporan dan ringkasan</li></ol></section><section id="ui" class="panel"><h2>4. Gunakan template bersama</h2>
-<h3>Aktifkan menu tugas</h3>
-<p>Masuk ke <a href="#peta">peta tugas</a> dan klik nama fitur untuk pratinjau, misalnya <a href="index.html#PA-001">PA-001</a>. Pada M2 hapus komentar <code>&lt;!-- MENU NONAKTIF --&gt;</code> dari baris pertama <code>fe/…/baca.html</code> milikmu. Ganti isi fragmen lalu muat ulang. Menu otomatis muncul dari daftar <code>fe/assets/modul.js</code>. Tidak perlu mengubah file bersama.</p>
-<details class="mb-3"><summary>Contoh membuat menu di luar daftar tugas</summary>
-<p>Untuk latihan lokal saja, salin <code>fe/contoh/</code> menjadi <code>fe/latihan/</code>. Di bagian akhir <code>fe/assets/menu.js</code> tambahkan baris berikut. Gunakan kode unik, lalu buka <code>index.html#LATIHAN</code>. Ubah alamat API kedua fragmen jika datanya berbeda.</p>
-<pre class="bg-light p-3">menuTetap.push({
-    kode: ['LATIHAN'], nama: 'Latihan', grup: 'Contoh',
-    path: 'latihan', baca: 'Daftar', aksi: 'Form'
-});</pre><p>Jangan sertakan perubahan latihan ini dalam PR tugas.</p></details>
-<h3>Frontend</h3>
-<p>Menu, header, login, Bootstrap dan jQuery dimuat sekali di <code>index.html</code>. Setiap fitur punya dua area, baca di atas dan aksi di bawah. Cukup edit isi file HTML tugas. Ikuti screenshot di bagian <b>Acuan tampilan</b>. Jangan membuat ulang tag html, head, body, menu atau script pustaka.</p>
-<p>Buka <code>fe/contoh/baca.html</code> dan <code>fe/contoh/aksi.html</code> di editor untuk melihat pola. Gunakan <code>base_url + 'akun/profil/baca.php'</code> untuk contoh alamat API. Sesuaikan dengan fitur kalian. Script jQuery diletakkan di bawah elemen HTML pada fragmen. Gunakan ID elemen berbeda di kedua bagian. Tampilkan teks API lewat <code>.text()</code>. Setelah berhasil menyimpan, panggil <code>muatBagian('baca')</code>.</p>
-<p>Gunakan <code>table-responsive</code> untuk tabel, <code>form-control</code> untuk input dan <code>form-select</code> untuk pilihan. Gunakan <code>novalidate</code>, tampilkan pesan API di bawah isian dan pertahankan nilai lain. Uji layar sempit serta data kosong.</p>
-<h3>Cetak laporan PDF</h3><p>Lihat <code>fe/contoh/baca.html</code>. Tampilkan judul, tanggal atau filter, rincian serta total di satu area. Setelah data dimuat, panggil <code>cetakPDF('#laporan')</code> dari tombol. Elemen dengan class <code>tanpa-cetak</code> tidak ikut dicetak. Pilih <b>Simpan sebagai PDF</b> di dialog, nonaktifkan header dan footer browser, lalu periksa kembali berkasnya.</p>
-<h3>Backend</h3>
-<p>Ikuti file <code>be/contoh/baca.php</code> dan <code>be/contoh/aksi.php</code> untuk CRUD. Pertahankan baris include di file tugas karena letak foldernya berbeda dari contoh. Variabel <code>$koneksi</code>, <code>$pengguna_id</code> dan <code>$base_url</code> tersedia sesudah cek sesi. Lihat nama kolom di <code>be/migrations/</code>. Jangan mengubah struktur tabel sendiri. Gunakan format tanggal YYYY-MM-DD dan rupiah bulat. Bungkus perubahan terkait dalam satu transaksi database.</p>
-<details class="mb-3"><summary>Pola transaksi untuk dua perubahan yang harus berhasil bersama</summary>
-<p>Validasi input lebih dahulu. Panggil <code>bind_param()</code> sebelum <code>execute()</code> agar berjalan mulai PHP 8.0. Gunakan <code>i</code> untuk integer dan <code>s</code> untuk teks. Di dalam transaksi, kunci baris yang dipakai lewat SELECT … FOR UPDATE, periksa ulang syarat dan jalankan perubahan kedua hanya jika yang pertama berhasil. Sesuaikan variabel berikut dengan fitur.</p>
-<pre class="bg-light p-3">$koneksi-&gt;begin_transaction();
-// Ambil dan periksa baris dengan kunci sebelum menulis.
-// Contoh dua parameter integer untuk UPDATE dan satu teks untuk INSERT.
-$ubah-&gt;bind_param('ii', $jumlah, $id);
-$catat-&gt;bind_param('s', $rincian);
-$ok = $boleh &amp;&amp; $ubah-&gt;execute() &amp;&amp; $ubah-&gt;affected_rows === 1;
-if ($ok &amp;&amp; $catat-&gt;execute() &amp;&amp; $koneksi-&gt;commit()) {
-    // Kirim respons sukses.
-} else {
-    $koneksi-&gt;rollback();
-    // Kirim pesan gagal dan hentikan proses.
-}</pre></details>
-<p>Untuk Postman, kirim POST ke <code data-url="be/auth/login.php"></code> dengan form-data <code>username</code> dan <code>password</code>. Pakai alamat dan port yang sama untuk API berikutnya agar cookie sesi ikut terkirim. Uji GET <code>be/contoh/baca.php</code>. Setelah itu ganti URL dan metode sesuai Issue. Untuk data bawaan gunakan periode 1–31 Desember 2026. Hasil dapat berbeda sesudah data diubah. Samarkan cookie dan password sebelum mengambil screenshot.</p>
-<p>HTTP 501 menandakan titik awal pekerjaan. Ganti bagian itu dengan implementasi kalian. Gunakan 200 untuk sukses, 201 untuk data baru, 400 untuk input, 401 untuk belum login, 404 untuk ID tidak ditemukan, 405 untuk metode salah dan 409 untuk konflik. Lihat contoh format di bawah.</p>
-<pre class="bg-light p-3 rounded">{
+<section class="panel" id="konfigurasi">
+<h2>2. Konfigurasi proyek</h2>
+<p>Kalau kedua file env sudah ada dan aplikasi bisa berjalan, langsung ke langkah 3 di bawah ini.</p>
+<ol>
+<li><b>Frontend</b> · Buka folder <code>UAS/fe/assets/</code>. Copy <code>env-contoh.js</code>, lalu paste di folder yang sama dengan nama <code>env.js</code>. Isinya tidak perlu diubah.</li>
+<li><b>Backend</b> · Buka folder <code>UAS/be/assets/</code>. Copy <code>env-contoh.php</code>, lalu paste di folder yang sama dengan nama <code>env.php</code>. Edit <code>env.php</code> hanya kalau nama database, username, password, host, atau port MySQL berbeda.</li>
+<li>Klik <a href="install.php"><b>UAS/install.php</b></a> untuk membuat tabel dan akun awal. Kalau sudah pernah install, data dan password lama tetap tersimpan.</li>
+</ol>
+</section>
+<section class="panel" id="login">
+<h2>3. Login</h2>
+<h3>Frontend · Login lewat aplikasi</h3>
+<p>Buka <a href="./">halaman login UAS</a>. Isi username dan password dengan <code>admin</code>, lalu klik <b>Masuk</b>. Kalau password sudah diganti, pakai password terbaru.</p>
+<p>Saat kamu memanggil API dengan jQuery dan <code>base_url</code>, aplikasi otomatis mengirim token.</p>
+<h3 id="postman">Backend · Login di Postman</h3>
+<p>Untuk mengetes API, kamu perlu login di Postman meskipun sudah login di browser.</p>
+<div class="alert alert-warning"><strong><u>Setiap endpoint yang kamu buat wajib memeriksa token.</u></strong><br>Di awal setiap file PHP untuk endpoint di card, panggil <code>cek-token.php</code> seperti ini.</div>
+<pre><code>&lt;?php
+require_once __DIR__ . '/../../assets/cek-token.php';</code></pre>
+<p>Tanpa kode ini, endpoint baru tidak memeriksa token. Kalau token valid, kamu bisa memakai <code>$pengguna_id</code> untuk mengetahui ID akun yang login.</p>
+<h4>Tanpa token · 401 Unauthorized</h4>
+<p>Kalau kamu mengirim <b>GET</b> <code data-url="be/auth/status.php"></code> dengan <b>No Auth</b>, API menganggap kamu belum login. Hasilnya seperti ini.</p>
+<pre><code>{
   "status": "error",
-  "msg": "Periksa isian",
-  "errors": {
-    "nama": "Isi minimal tiga karakter."
-  }
-}</pre>
-</section><section class="panel"><h2>5. Uji bersama</h2><p>Cari buku dan anggota, pinjam satu buku, lalu periksa bahwa stok turun satu. Kembalikan dalam kondisi Baik. Pastikan stok pulih dan laporan sirkulasi mencatat kedua transaksi.</p>
-<p>Uji juga tambah, ubah dan hapus data latihan terpisah. Coba hapus data yang masih terhubung dan periksa penolakannya. Simpan laporan sebagai PDF, buka kembali, lalu cocokkan isi, tanggal dan total. Logout dan pastikan API privat mengembalikan 401.</p></section>
-<section id="peta" class="panel"><h2>Peta tugas</h2><p>Satu baris berisi empat tugas milik satu mahasiswa. Klik judul fitur untuk membuka aplikasinya. Klik kode untuk membaca Issue. Alternatif offline tersedia di folder <code>tugas/</code>.</p><input id="filter" class="form-control mb-3" aria-label="Cari fitur atau kode" placeholder="Cari fitur atau kode"><div class="table-responsive"><table class="table"><thead><tr><th>Fitur</th><th>M1</th><th>M2</th><th>M3</th><th>M4</th><th>UI</th></tr></thead><tbody><tr><td><a href="index.html#PA-001">Profil saya</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/44">PA-001</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/68">PA-025</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/92">PA-049</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/116">PA-073</a></td><td><a href="acuan/PA-001.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-002">Aktivitas masuk</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/45">PA-002</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/69">PA-026</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/93">PA-050</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/117">PA-074</a></td><td><a href="acuan/PA-002.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-003">Katalog buku</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/46">PA-003</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/70">PA-027</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/94">PA-051</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/118">PA-075</a></td><td><a href="acuan/PA-003.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-004">Identitas buku</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/47">PA-004</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/71">PA-028</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/95">PA-052</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/119">PA-076</a></td><td><a href="acuan/PA-004.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-005">Sampul buku</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/48">PA-005</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/72">PA-029</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/96">PA-053</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/120">PA-077</a></td><td><a href="acuan/PA-005.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-006">Pembersihan katalog</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/49">PA-006</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/73">PA-030</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/97">PA-054</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/121">PA-078</a></td><td><a href="acuan/PA-006.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-007">Keanggotaan</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/50">PA-007</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/74">PA-031</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/98">PA-055</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/122">PA-079</a></td><td><a href="acuan/PA-007.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-008">Kontak anggota</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/51">PA-008</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/75">PA-032</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/99">PA-056</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/123">PA-080</a></td><td><a href="acuan/PA-008.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-009">Status anggota</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/52">PA-009</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/76">PA-033</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/100">PA-057</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/124">PA-081</a></td><td><a href="acuan/PA-009.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-010">Administrasi anggota</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/53">PA-010</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/77">PA-034</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/101">PA-058</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/125">PA-082</a></td><td><a href="acuan/PA-010.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-011">Peminjaman</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/54">PA-011</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/78">PA-035</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/102">PA-059</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/126">PA-083</a></td><td><a href="acuan/PA-011.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-012">Perpanjangan</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/55">PA-012</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/79">PA-036</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/103">PA-060</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/127">PA-084</a></td><td><a href="acuan/PA-012.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-013">Riwayat pinjam</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/56">PA-013</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/80">PA-037</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/104">PA-061</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/128">PA-085</a></td><td><a href="acuan/PA-013.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-014">Pengembalian</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/57">PA-014</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/81">PA-038</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/105">PA-062</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/129">PA-086</a></td><td><a href="acuan/PA-014.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-015">Riwayat kembali</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/58">PA-015</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/82">PA-039</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/106">PA-063</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/130">PA-087</a></td><td><a href="acuan/PA-015.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-016">Reservasi buku</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/59">PA-016</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/83">PA-040</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/107">PA-064</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/131">PA-088</a></td><td><a href="acuan/PA-016.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-017">Tindak lanjut reservasi</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/60">PA-017</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/84">PA-041</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/108">PA-065</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/132">PA-089</a></td><td><a href="acuan/PA-017.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-018">Keterlambatan</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/61">PA-018</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/85">PA-042</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/109">PA-066</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/133">PA-090</a></td><td><a href="acuan/PA-018.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-019">Popularitas buku</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/62">PA-019</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/86">PA-043</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/110">PA-067</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/134">PA-091</a></td><td><a href="acuan/PA-019.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-020">Statistik program studi</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/63">PA-020</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/87">PA-044</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/111">PA-068</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/135">PA-092</a></td><td><a href="acuan/PA-020.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-021">Kondisi koleksi</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/64">PA-021</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/88">PA-045</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/112">PA-069</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/136">PA-093</a></td><td><a href="acuan/PA-021.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-022">Ketersediaan koleksi</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/65">PA-022</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/89">PA-046</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/113">PA-070</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/137">PA-094</a></td><td><a href="acuan/PA-022.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-023">Sirkulasi harian</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/66">PA-023</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/90">PA-047</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/114">PA-071</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/138">PA-095</a></td><td><a href="acuan/PA-023.png">Contoh</a></td></tr><tr><td><a href="index.html#PA-024">Dashboard perpustakaan</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/67">PA-024</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/91">PA-048</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/115">PA-072</a></td><td><a class="jump" href="https://github.com/ITBRP/2624-pbp-pagi-a/issues/139">PA-096</a></td><td><a href="acuan/PA-024.png">Contoh</a></td></tr></tbody></table></div></section></main><script src="fe/assets/jquery.min.js"></script><script>
- // Saring baris berdasarkan kode tugas atau nama fitur.
- $('#filter').on('input',function(){
-     let q=$(this).val().toLowerCase().trim();
-     $('#peta tbody tr').each(function(){$(this).toggle($(this).text().toLowerCase().includes(q));});
- });
-</script><script>
+  "msg": "Silakan masuk kembali."
+}</code></pre>
+<h4>Langkah 1 · Login untuk mendapatkan token</h4>
+<p>Pilih <b>POST</b> dan masukkan URL <code data-url="be/auth/login.php"></code>. Di tab <b>Authorization</b>, pilih <b>No Auth</b>.</p>
+<p>Buka <b>Body → form-data</b>. Buat dua baris <b>Text</b> untuk <code>username</code> dan <code>password</code>. Isi seperti saat login di aplikasi, lalu klik <b>Send</b>.</p>
+<figure class="postman"><a href="acuan/postman-login.jpg"><img width="2048" height="544" src="acuan/postman-login.jpg" alt="POST login dengan username dan password pada Body form-data"></a><figcaption>Untuk akun awal, isi kedua kolom Value dengan <code>admin</code>.</figcaption></figure>
+<p>Kalau muncul <b>200 OK</b>, login berhasil. <b>Copy token di baris 7 tanpa tanda kutip.</b></p>
+<figure class="postman"><a href="acuan/postman-respons.jpg"><img width="2048" height="656" src="acuan/postman-respons.jpg" alt="Respons login berhasil dengan nilai data.token disorot pada baris 7"></a></figure>
+<h4>Langkah 2 · Paste token di Postman</h4>
+<p>Buka tab baru, pilih <b>GET</b> dan masukkan URL <code data-url="be/auth/status.php"></code>.</p>
+<p>Buka <b>Authorization → Bearer Token</b>. Paste token tadi di kolom <b>Token</b>, lalu klik <b>Send</b>.</p>
+<figure class="postman"><a href="acuan/postman-token.jpg"><img width="2048" height="560" src="acuan/postman-token.jpg" alt="GET status dengan Bearer Token di tab Authorization"></a><figcaption>Cukup paste token. Postman otomatis menambahkan kata <code>Bearer</code>.</figcaption></figure>
+<figure class="postman"><a href="acuan/postman-status.jpg"><img width="2048" height="432" src="acuan/postman-status.jpg" alt="Respons GET status dengan HTTP 200, masuk true dan username admin"></a><figcaption>Kalau muncul <code>200 OK</code> dan <code>"masuk": true</code>, berarti kamu sudah login.</figcaption></figure>
+<p class="alert alert-info"><strong><u>Setiap request ke endpoint di card wajib memakai Bearer Token.</u></strong><br>Gunakan metode dan URL sesuai card. Seperti pada contoh <code>status.php</code>, buka <b>Authorization → Bearer Token</b>, lalu paste token di kolom <b>Token</b>.</p>
+<p>Setelah logout atau lewat 8 jam, login lagi untuk mendapatkan token baru.</p>
+</section>
+</main>
+<script src="fe/assets/konfigurasi.php"></script>
+<script>
 document.querySelectorAll('[data-url]').forEach(function (el) {
     if (!['http:', 'https:'].includes(location.protocol)) {
         el.textContent = 'Buka petunjuk.html melalui server PHP lokal';
         return;
     }
-    el.textContent = new URL(el.dataset.url, window.location.href).href;
+    el.textContent = el.dataset.url.startsWith('be/') && window.base_url
+        ? new URL(el.dataset.url.slice(3), base_url).href
+        : new URL(el.dataset.url, window.location.href).href;
 });
 </script></body></html>

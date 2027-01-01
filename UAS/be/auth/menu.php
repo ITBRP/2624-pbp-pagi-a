@@ -1,10 +1,8 @@
 <?php
-// Hanya fitur dengan halaman baca yang sudah diaktifkan yang muncul di navigasi.
-require_once __DIR__.'/../assets/cek-sesi.php';
-$aktif = [];
-foreach (glob(__DIR__.'/../../fe/*/*/baca.html') as $file) {
-    if (!str_contains(file_get_contents($file), '<!-- MENU NONAKTIF -->')) {
-        $aktif[] = basename(dirname($file, 2)).'/'.basename(dirname($file));
-    }
+require_once __DIR__.'/../assets/cek-token.php';
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') galatApi(405, 'Gunakan GET.');
+$api = [];
+foreach (glob(__DIR__.'/../*/*/baca.php') ?: [] as $file) {
+    if (is_file($file)) $api[] = basename(dirname($file, 2)).'/'.basename(dirname($file));
 }
-echo json_encode(['status'=>'success','data'=>$aktif]);
+echo json_encode(['status'=>'success','api'=>$api]);
